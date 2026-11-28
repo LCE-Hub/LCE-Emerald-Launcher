@@ -25,7 +25,7 @@ using Timestamps = discord_ipc_cpp::ipc_types::RichPresence::Timestamps;
 namespace {
 constexpr const char *kClientId = "1482504445152460871";
 constexpr const char *kPublicAssetBase = "https://raw.githubusercontent.com/LCE-Hub/LCE-Emerald-Launcher/refs/heads/main/public";
-constexpr const char *kDefaultLogo = "logo";
+constexpr const char *kDefaultLogo = "https://raw.githubusercontent.com/LCE-Hub/lce-hub.github.io/refs/heads/main/a1ef014030bff00.png"; //neo: dont ask about hardcoding the link, its needed for android
 constexpr const char *kUploadUrl = "https://tmpfiles.org/api/v1/upload";
 constexpr const char *kUploadBoundary = "----EmeraldLegacyRpcLogoBoundary";
 constexpr int kRefreshMillis = 750;
