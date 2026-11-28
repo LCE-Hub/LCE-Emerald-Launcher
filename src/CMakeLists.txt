@@ -145,6 +145,7 @@ set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific ord
     Ui/Views/HomeView.cpp
     Ui/Views/LceOnlineView.cpp
     Ui/Views/SettingsView.cpp
+    Ui/Views/SetupView.cpp
     Ui/Views/OverlayView.cpp
     Ui/Views/VersionsView.cpp
     Ui/Views/CreditsView.cpp

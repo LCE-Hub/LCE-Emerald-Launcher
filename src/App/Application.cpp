@@ -398,7 +398,9 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
           if (arg == "--version") { core::info(std::format("--------------------\nEmerald Launcher " EMERALD_VERSION_TEXT "\nEmbedded Build ID: {}\nA project by the LCE Hub.", core::embedded::build_id())); shutdown(); return false;}
       }
   }
-  if (ui_->current_view().empty()) {
+  if (!config_.data().setup_completed.value_or(false)) {
+    ui_->navigate("setup");
+  } else if (ui_->current_view().empty()) {
     ui_->navigate("home");
   }
   audio_.start_music();

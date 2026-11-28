@@ -6,6 +6,7 @@
 #include "Ui/Views/LceOnlineView.hpp"
 #include "Ui/Views/OverlayView.hpp"
 #include "Ui/Views/SettingsView.hpp"
+#include "Ui/Views/SetupView.hpp"
 #include "Ui/Views/SkinEditorView.hpp"
 #include "Ui/Views/SkinsView.hpp"
 #include "Ui/Views/VersionsView.hpp"
@@ -15,6 +16,7 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
                     WorkshopView **workshop_view) {
   ui.register_screen(std::make_unique<HomeView>());
   ui.register_screen(std::make_unique<SettingsView>());
+  ui.register_screen(std::make_unique<SetupView>());
   auto versions = std::make_unique<VersionsView>();
   if (versions_view != nullptr) {
     *versions_view = versions.get();

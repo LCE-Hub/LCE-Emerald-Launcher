@@ -742,7 +742,7 @@ bool SettingsView::action(std::string_view name, UiServices &services) {
     menu_ = Menu::Main;
     launcher_sub_ = LauncherSub::None;
     if (services.navigate) {
-      services.navigate("home");
+      services.navigate("setup");
     }
     return true;
   }
