@@ -390,13 +390,17 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   ui_->set_language(config_.data().language.value_or("en"));
   //neo: note: dont args[0] without checking length first.. it segfaults lol
   if (!args.empty() && args.size() > 0) { //neo: im very scared of segfaults.
-      if (args.at(0).starts_with("emerald://")) {
+      if (args.at(0).starts_with("emerald://") || args.at(0).starts_with("emeraldlauncher://") || args.at(0).starts_with("discord-1482504445152460871://")) {
           core::info(std::format(":: started from hyperlink\n->\t{}", args.at(0)));
           handle_hyperlink(args.at(0));
       }
       for (const std::string_view arg : args) {
           if (arg == "--version") { core::info(std::format("--------------------\nEmerald Launcher " EMERALD_VERSION_TEXT "\nEmbedded Build ID: {}\nA project by the LCE Hub.", core::embedded::build_id())); shutdown(); return false;}
       }
+  }
+  for (const std::string &url : platform::take_deeplinks()) { //neo: Android can give deeplinks before native even starts
+    core::info(std::format(":: handling deeplink\n->\t{}", url));
+    handle_hyperlink(url);
   }
   if (!config_.data().setup_completed.value_or(false)) {
     ui_->navigate("setup");
@@ -500,6 +504,15 @@ void Application::shutdown() {
 }
 
 void Application::handle_event(const SDL_Event &event) {
+#if defined(__ANDROID__)
+  if (event.type == platform::deeplink_event_type()) {
+    for (const std::string &url : platform::take_deeplinks()) {
+      core::info(std::format(":: handling deeplink\n->\t{}", url));
+      handle_hyperlink(url);
+    }
+    return;
+  }
+#endif
   switch (event.type) {
   case SDL_EVENT_QUIT:
     running_ = false;

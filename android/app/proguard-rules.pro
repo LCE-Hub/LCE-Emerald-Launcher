@@ -11,6 +11,9 @@
   public <methods>;
   public <fields>;
 }
+-keepclasseswithmembers class com.emerald.legacy.MainActivity {
+    native <methods>;
+}
 -keep class com.emerald.legacy.LauncherFiles {
   public <methods>;
   public <fields>;

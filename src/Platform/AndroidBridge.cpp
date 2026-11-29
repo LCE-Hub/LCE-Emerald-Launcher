@@ -2,6 +2,7 @@
 #include "Core/Log.hpp"
 #include "Core/Paths.hpp"
 #include <SDL3/SDL_error.h>
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_system.h>
@@ -11,6 +12,7 @@
 #endif
 #include <array>
 #include <cstddef>
+#include <mutex>
 #include <string>
 #include <utility>
 namespace emerald::platform {
@@ -50,6 +52,9 @@ bool android_open_directory(const std::filesystem::path &path) {
 }
 
 void android_prepare_runtime_files() {}
+std::uint32_t deeplink_event_type() { return 0; }
+void queue_deeplink(std::string_view) {}
+std::vector<std::string> take_deeplinks() { return {}; }
 #else
 bool android_bridge_start(const std::filesystem::path &instance_path,
                           BridgeAction action,
@@ -213,5 +218,55 @@ void android_prepare_runtime_files() {
     core::info("android: extracted " + name);
   }
 }
+
+namespace {
+std::mutex deeplink_mutex;
+std::vector<std::string> pending_deeplinks;
+} // namespace
+
+std::uint32_t deeplink_event_type() {
+  static const std::uint32_t type = SDL_RegisterEvents(1);
+  return type;
+}
+
+void queue_deeplink(std::string_view url) {
+  if (url.empty()) {
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> lock(deeplink_mutex);
+    pending_deeplinks.emplace_back(url);
+  }
+  SDL_Event event{};
+  event.type = deeplink_event_type();
+  if (event.type != 0xFFFFFFFFu) {
+    SDL_PushEvent(&event);
+  }
+}
+
+std::vector<std::string> take_deeplinks() {
+  std::lock_guard<std::mutex> lock(deeplink_mutex);
+  std::vector<std::string> urls;
+  urls.swap(pending_deeplinks);
+  return urls;
+}
 #endif
 } // namespace emerald::platform
+
+#if defined(__ANDROID__)
+extern "C" JNIEXPORT void JNICALL
+Java_com_emerald_legacy_MainActivity_nativeHandleDeeplink(JNIEnv *env, jobject,
+                                                          jstring url) {
+  if (url == nullptr) {
+    return;
+  }
+  const char *chars = env->GetStringUTFChars(url, nullptr);
+  if (chars == nullptr) {
+    return;
+  }
+  const std::string value(chars);
+  env->ReleaseStringUTFChars(url, chars);
+  emerald::core::info("android: got deeplink: " + value);
+  emerald::platform::queue_deeplink(value);
+}
+#endif
