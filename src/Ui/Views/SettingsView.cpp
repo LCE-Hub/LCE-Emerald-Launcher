@@ -337,10 +337,12 @@ Json SettingsView::data(const UiServices &services) const {
       items.push_back(row_button(translate(services, "settings.launcherData"),
                                  "settings.cat:data", true));
     } else if (launcher_sub_ == LauncherSub::Display) {
+#if !defined(__ANDROID__)
       items.push_back(
           row_toggle(translate(services, "settings.startInFullscreen"),
                      config.start_fullscreen.value_or(false),
                      "settings.toggle:fullscreen"));
+#endif
       items.push_back(row_toggle("Bedrock Mode",
                                  config.bedrock_enabled.value_or(false),
                                  "settings.toggle:bedrock"));
