@@ -19,7 +19,9 @@
 #include <format>
 #include <optional>
 #include <string_view>
+#include <thread>
 #include <vector>
+namespace fs = std::filesystem;
 namespace emerald::app {
 namespace {
 constexpr int kDefaultWindowWidth = 1280;
@@ -44,6 +46,17 @@ std::filesystem::path bundle_root() {
     if (core::embedded::is_extracted(bundled)) {
       return bundled;
     }
+    std::thread cweanupruntimes([]() {
+        std::error_code ec;
+        for (const auto& entry : fs::directory_iterator(core::app_data_dir() / "runtime", ec)) {
+            ec.clear();
+            if (entry.is_directory(ec) && entry.path().filename() != core::embedded::build_id().data()) {
+                fs::remove_all(entry.path(), ec);
+                if (ec) core::error(std::format("assets: failed to delete runtime {}: {}", entry.path().string(), ec.message()));
+            }
+         }
+    });
+    cweanupruntimes.detach();
     if (core::embedded::extract_to(bundled)) {
       return bundled;
     }
