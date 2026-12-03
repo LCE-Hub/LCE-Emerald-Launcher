@@ -12,40 +12,40 @@
     color: #ffff55;
   }
 
-  .button-wrapper { width: 100%;}
-  .main-button {
+  .button-wrapper { align: center;}
+  .mainm-button {
       width: 480px;
-      height: 42px;
+      height: 43px;
       font-size: 20px;
       color: #ffffff;
       text-shadow: #3f3f3f 2px 2px;
       border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
       border-width: 12px;
     }
-    .main-button:hover {
+    .mainm-button:hover {
       border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
       color: #ffff55;
     }
-    .main-button-disabled {
+    .mainm-button-disabled {
       opacity: 0.5;
       color: #808080;
     }
-    .main-button-disabled:hover {
+    .mainm-button-disabled:hover {
       border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
       color: #808080;
     }
-    .main-button-danger { color: #ff5555; }
-    .main-button-danger:hover { color: #ff8080; }
+    .mainm-button-danger { color: #ff5555; }
+    .mainm-button-danger:hover { color: #ff8080; }
   </style>
   <template name="MenuButton">
     <button class="button" onclick="{{action}}">
-      <label class="buttonlabel" text="{{label}}" font-size="20px"/>
+      <label class="buttonlabel" text="{{label}}" font-size="20px" />
     </button>
   </template>
 
   <template name="HomeButton">
-    <button class="main-button {{extraclasses}}" onclick="{{action}}" align="center" width="480px" height="42px">
-      <label text="{{label}}"/>
+    <button class="mainm-button {{extraclasses}}" onclick="{{action}}" align="center">
+      <label text="{{label}}" />
     </button>
   </template>
 </ui>

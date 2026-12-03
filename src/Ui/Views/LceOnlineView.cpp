@@ -105,9 +105,9 @@ Json LceOnlineView::data(const UiServices &services) const {
   data["inviteCount"] = invites.size();
   data["addFriendOpen"] = add_friend_open_;
   data["authIsLogin"] = auth_mode_ == "login";
-  data["authLoginClass"] = auth_mode_ == "login" ? "lce-tab-active" : "lce-tab";
+  data["authLoginClass"] = auth_mode_ == "login" ? "lce-action-btn-sel" : "";
   data["authRegisterClass"] =
-      auth_mode_ == "register" ? "lce-tab-active" : "lce-tab";
+      auth_mode_ == "register" ? "lce-action-btn-sel" : "";
   data["authUsername"] = auth_username_;
   data["authError"] = auth_error_;
   data["authSubmitLabel"] = translate(
