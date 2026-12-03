@@ -1,6 +1,7 @@
 #pragma once
-#include <filesystem>
 #include <cstdint>
+#include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,4 +23,5 @@ void android_prepare_runtime_files();
 std::uint32_t deeplink_event_type();
 void queue_deeplink(std::string_view url);
 std::vector<std::string> take_deeplinks();
+std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri);
 } // namespace emerald::platform

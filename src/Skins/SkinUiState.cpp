@@ -1,6 +1,7 @@
 #include "Skins/SkinUiState.hpp"
 #include "Config/ConfigStore.hpp"
 #include "Core/Paths.hpp"
+#include "Platform/AndroidBridge.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <chrono>
@@ -392,11 +393,8 @@ bool SkinUiState::consume_picks(config::ConfigStore &config,
     const std::string path = *picked_file;
     picked_file.reset();
     if (!path.empty()) {
-      std::ifstream input(path, std::ios::binary);
-      std::vector<std::uint8_t> bytes(
-          (std::istreambuf_iterator<char>(input)),
-          std::istreambuf_iterator<char>());
-      input.close();
+      const auto read = platform::read_uri_bytes(path);
+      const std::vector<std::uint8_t> bytes = read.value_or(std::vector<std::uint8_t>{});
       const std::optional<RgbaImage> decoded = decode_png_bytes(bytes);
       if (decoded.has_value()) {
         const std::optional<std::vector<std::uint8_t>> encoded =

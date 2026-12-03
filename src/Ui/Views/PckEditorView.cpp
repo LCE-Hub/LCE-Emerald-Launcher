@@ -1,6 +1,7 @@
 #include "Ui/Views/PckEditorView.hpp"
 #include "Core/Fs.hpp"
 #include "Core/Log.hpp"
+#include "Platform/AndroidBridge.hpp"
 #include "Skins/SkinAssets.hpp"
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_video.h>
@@ -251,14 +252,12 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
   case PendingPick::Kind::SavePck:
     return save_pck(pick->path, services);
   case PendingPick::Kind::AddAsset: {
-    std::ifstream input(pick->path, std::ios::binary);
-    std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)),
-                                    std::istreambuf_iterator<char>());
-    if (bytes.empty()) {
+    const auto bytes = platform::read_uri_bytes(pick->path);
+    if (!bytes.has_value() || bytes->empty()) {
       notify(services, "pckEditor.failedToRead", "Failed to read file", ToastVariant::Error);
       return true;
     }
-    pending_add_data_ = std::move(bytes);
+    pending_add_data_ = *bytes;
     pending_add_name_ = std::filesystem::path(pick->path).filename().string();
     add_asset_modal_ = true;
     if (services.focus_scope) {
@@ -271,14 +270,12 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
     if (asset == nullptr) {
       return true;
     }
-    std::ifstream input(pick->path, std::ios::binary);
-    std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)),
-                                    std::istreambuf_iterator<char>());
-    if (bytes.empty()) {
+    const auto bytes = platform::read_uri_bytes(pick->path);
+    if (!bytes.has_value() || bytes->empty()) {
       notify(services, "pckEditor.failedToRead", "Failed to read file", ToastVariant::Error);
       return true;
     }
-    asset->data = std::move(bytes);
+    asset->data = *bytes;
     asset->size = static_cast<std::uint32_t>(asset->data.size());
     notify(services, "pckEditor.assetReplaced", "Asset Replaced");
     return true;
@@ -322,10 +319,12 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
 }
 
 bool PckEditorView::load_pck(const std::filesystem::path &path, UiServices &services) {
-  std::ifstream input(path, std::ios::binary);
-  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)),
-                                  std::istreambuf_iterator<char>());
-  const std::optional<skins::PckFile> parsed = skins::parse_pck(bytes);
+  const auto bytes = platform::read_uri_bytes(path.string());
+  if (!bytes.has_value()) {
+    notify(services, "pckEditor.failedToRead", "Failed to read file", ToastVariant::Error);
+    return true;
+  }
+  const std::optional<skins::PckFile> parsed = skins::parse_pck(*bytes);
   if (!parsed.has_value()) {
     notify(services, "pckEditor.failedToParse", "Failed to parse PCK", ToastVariant::Error);
     return true;
@@ -897,7 +896,6 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
       }
       selected_asset_id_ = asset.id;
       pck_->files.push_back(std::move(asset));
-      notify(services, "pckEditor.assetAdded", "Asset Added");
     }
     pending_add_data_.clear();
     pending_add_name_.clear();

@@ -12,6 +12,8 @@
 #endif
 #include <array>
 #include <cstddef>
+#include <fstream>
+#include <iterator>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -55,6 +57,14 @@ void android_prepare_runtime_files() {}
 std::uint32_t deeplink_event_type() { return 0; }
 void queue_deeplink(std::string_view) {}
 std::vector<std::string> take_deeplinks() { return {}; }
+std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri) {
+  std::ifstream input(std::filesystem::path(std::string(uri)), std::ios::binary);
+  if (!input.is_open()) {
+    return std::nullopt;
+  }
+  return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(input),
+                                   std::istreambuf_iterator<char>());
+}
 #else
 bool android_bridge_start(const std::filesystem::path &instance_path,
                           BridgeAction action,
@@ -249,6 +259,95 @@ std::vector<std::string> take_deeplinks() {
   std::vector<std::string> urls;
   urls.swap(pending_deeplinks);
   return urls;
+}
+
+std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri) {
+  const std::string value(uri);
+  if (value.rfind("content://", 0) != 0) {
+    std::ifstream input(std::filesystem::path(value), std::ios::binary);
+    if (!input.is_open()) {
+      return std::nullopt;
+    }
+    return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(input),
+                                     std::istreambuf_iterator<char>());
+  }
+
+  JNIEnv *env = static_cast<JNIEnv *>(SDL_GetAndroidJNIEnv());
+  jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+  if (env == nullptr || activity == nullptr) {
+    return std::nullopt;
+  }
+
+  jclass uri_class = env->FindClass("android/net/Uri");
+  jmethodID parse = env->GetStaticMethodID(
+      uri_class, "parse", "(Ljava/lang/String;)Landroid/net/Uri;");
+  jstring juri_str = env->NewStringUTF(value.c_str());
+  jobject juri = env->CallStaticObjectMethod(uri_class, parse, juri_str);
+  env->DeleteLocalRef(juri_str);
+  env->DeleteLocalRef(uri_class);
+  if (juri == nullptr || env->ExceptionCheck()) {
+    env->ExceptionClear();
+    if (juri != nullptr) env->DeleteLocalRef(juri);
+    env->DeleteLocalRef(activity);
+    return std::nullopt;
+  }
+
+  jclass activity_class = env->GetObjectClass(activity);
+  jmethodID get_content_resolver = env->GetMethodID(
+      activity_class, "getContentResolver", "()Landroid/content/ContentResolver;"); //neo: someone send help i hate jni so much
+  env->DeleteLocalRef(activity_class);
+  jobject resolver = env->CallObjectMethod(activity, get_content_resolver);
+  env->DeleteLocalRef(activity);
+  if (resolver == nullptr || env->ExceptionCheck()) {
+    env->ExceptionClear();
+    if (resolver != nullptr) env->DeleteLocalRef(resolver);
+    env->DeleteLocalRef(juri);
+    return std::nullopt;
+  }
+
+  jclass resolver_class = env->GetObjectClass(resolver);
+  jmethodID open_input_stream = env->GetMethodID(
+      resolver_class, "openInputStream", "(Landroid/net/Uri;)Ljava/io/InputStream;");
+  env->DeleteLocalRef(resolver_class);
+  jobject stream = env->CallObjectMethod(resolver, open_input_stream, juri);
+  env->DeleteLocalRef(resolver);
+  env->DeleteLocalRef(juri);
+  if (stream == nullptr || env->ExceptionCheck()) {
+    env->ExceptionClear();
+    if (stream != nullptr) env->DeleteLocalRef(stream);
+    return std::nullopt;
+  }
+
+  jclass stream_class = env->GetObjectClass(stream);
+  jmethodID read_method = env->GetMethodID(stream_class, "read", "([B)I");
+  jmethodID close_method = env->GetMethodID(stream_class, "close", "()V");
+  env->DeleteLocalRef(stream_class);
+  std::vector<std::uint8_t> bytes;
+  jbyteArray buffer = env->NewByteArray(16384);
+  while (true) {
+    jint read = env->CallIntMethod(stream, read_method, buffer);
+    if (env->ExceptionCheck()) {
+      env->ExceptionClear();
+      bytes.clear();
+      break;
+    }
+    if (read <= 0) {
+      break;
+    }
+    jbyte *data = env->GetByteArrayElements(buffer, nullptr);
+    bytes.insert(bytes.end(), data, data + read);
+    env->ReleaseByteArrayElements(buffer, data, JNI_ABORT);
+  }
+  env->DeleteLocalRef(buffer);
+  env->CallVoidMethod(stream, close_method);
+  if (env->ExceptionCheck()) {
+    env->ExceptionClear();
+  }
+  env->DeleteLocalRef(stream);
+  if (bytes.empty()) {
+    return std::nullopt;
+  }
+  return bytes;
 }
 #endif
 } // namespace emerald::platform
