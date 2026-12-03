@@ -8,6 +8,7 @@
 #include "Skins/SkinSync.hpp"
 #include "Skins/SkinUiState.hpp"
 #include "Ui/AppViews.hpp"
+#include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/VersionsView.hpp"
 #include "Ui/Views/WorkshopView.hpp"
 #include "lazuli/Log.hpp"
@@ -272,7 +273,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   ui_ = std::make_unique<lazuli::UiSystem>(renderer_, ui_docs_root, public_root,
                                            resource_root / "i18n");
   ui_->set_status_text(EMERALD_VERSION_TEXT);
-  ui::register_views(*ui_, &versions_view_, &workshop_view_);
+  ui::register_views(*ui_, &versions_view_, &workshop_view_, &pck_editor_view_);
   ui::UiServices &services = ui_services_;
   services.config = &config_;
   services.playtime = &playtime_;
@@ -329,6 +330,9 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
     }
     if (name == "settings.back" || name == "skineditor.back" ||
         name == "goldmapper.back" || name == "goldmapper.modal.cancel" ||
+        name == "devtools.back" || name == "pck.back" ||
+        name == "pck.rename.cancel" || name == "pck.prop.add.cancel" ||
+        name == "pck.type.cancel" || name == "pck.add.cancel" ||
         name == "quit") {
       return lazuli::UiSound::Back;
     }
@@ -654,6 +658,10 @@ void Application::render() {
     ui_->invalidate();
   }
   if (skins::SkinUiState::instance().consume_picks(config_, public_root_)) {
+    ui_->invalidate();
+  }
+  if (pck_editor_view_ != nullptr &&
+      pck_editor_view_->consume_file_picks(ui_services_)) {
     ui_->invalidate();
   }
   if (skins::SkinUiState::instance().sync_needed) {

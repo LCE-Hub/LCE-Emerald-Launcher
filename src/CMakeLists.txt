@@ -153,6 +153,8 @@ set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific ord
     Ui/Views/SkinEditorView.cpp
     Ui/Views/GoldMapperView.cpp
     Ui/Views/WorkshopView.cpp
+    Ui/Views/DevToolsView.cpp
+    Ui/Views/PckEditorView.cpp
     Skins/SkinLibrary.cpp
     Skins/SkinAssets.cpp
     Skins/SkinPck.cpp

@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 namespace emerald::skins {
@@ -44,4 +45,5 @@ struct PckFile {
 };
 
 std::vector<std::uint8_t> serialize_pck(const PckFile &pck);
+std::optional<PckFile> parse_pck(const std::vector<std::uint8_t> &data);
 } // namespace emerald::skins

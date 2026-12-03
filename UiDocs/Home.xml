@@ -44,7 +44,7 @@
           <use template="HomeButton" action="go:settings" label="{{t:home.helpAndOptions}}" />
           <use template="HomeButton" action="go:versions" label="{{t:home.versions}}" />
           <use template="HomeButton" action="go:workshop" label="{{t:home.workshop}}" />
-          <use template="HomeButton" action="quit" label="{{t:home.developerTools}}" /> <!--neo: TODO-->
+          <use template="HomeButton" action="go:devtools" label="{{t:home.developerTools}}" />
         </column>
         <column class="spacer" />
         <column class="divider" />

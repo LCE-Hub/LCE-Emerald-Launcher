@@ -1,10 +1,12 @@
 #include "Ui/AppViews.hpp"
 #include "Ui/View.hpp"
 #include "Ui/Views/CreditsView.hpp"
+#include "Ui/Views/DevToolsView.hpp"
 #include "Ui/Views/GoldMapperView.hpp"
 #include "Ui/Views/HomeView.hpp"
 #include "Ui/Views/LceOnlineView.hpp"
 #include "Ui/Views/OverlayView.hpp"
+#include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/SettingsView.hpp"
 #include "Ui/Views/SetupView.hpp"
 #include "Ui/Views/SkinEditorView.hpp"
@@ -13,7 +15,7 @@
 #include "Ui/Views/WorkshopView.hpp"
 namespace emerald::ui {
 void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
-                    WorkshopView **workshop_view) {
+                    WorkshopView **workshop_view, PckEditorView **pck_editor_view) {
   ui.register_screen(std::make_unique<HomeView>());
   ui.register_screen(std::make_unique<SettingsView>());
   ui.register_screen(std::make_unique<SetupView>());
@@ -32,6 +34,12 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
     *workshop_view = workshop.get();
   }
   ui.register_screen(std::move(workshop));
+  ui.register_screen(std::make_unique<DevToolsView>());
+  auto pck_editor = std::make_unique<PckEditorView>();
+  if (pck_editor_view != nullptr) {
+    *pck_editor_view = pck_editor.get();
+  }
+  ui.register_screen(std::move(pck_editor));
   ui.register_screen(std::make_unique<OverlayView>());
 }
 } // namespace emerald::ui

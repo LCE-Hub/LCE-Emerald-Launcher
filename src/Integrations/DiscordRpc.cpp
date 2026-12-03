@@ -98,6 +98,12 @@ std::string view_details(const std::string &view) {
   if (view == "goldmapper") {
       return "Customizing controls";
   }
+  if (view == "devtools") {
+      return "Developing for LCE";
+  }
+  if (view == "pck-editor") {
+      return "Editing a PCK file";
+  }
   return "In Menus";
 }
 } // namespace
