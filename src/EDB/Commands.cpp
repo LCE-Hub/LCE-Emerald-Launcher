@@ -4,7 +4,10 @@
 #include "lazuli/UiSystem.hpp"
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <filesystem>
+#include <future>
+#include <memory>
 namespace emerald::edb {
 namespace {
 std::string lowercase(std::string value) {
@@ -183,6 +186,110 @@ void register_commands(Server &server, lazuli::UiSystem &ui) {
                         core::info(":: edb(NAV): " + view);
                       });
                 return {true, "done"};
+              });
+  server.bind("DUMP",
+              [&server, ui = &ui](const Command &command,
+                                  std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: DUMP"};
+                }
+                auto promise = std::make_shared<std::promise<std::string>>();
+                auto future = promise->get_future();
+                server.enqueue([ui, promise] {
+                  try {
+                    promise->set_value(ui->dump_ui());
+                  } catch (...) {
+                    promise->set_value("ERR dump failed");
+                  }
+                });
+                if (future.wait_for(std::chrono::seconds(5)) !=
+                    std::future_status::ready) {
+                  return {false, "timeout"};
+                }
+                std::string dump = future.get();
+                if (dump.rfind("ERR ", 0) == 0) {
+                  return {false, dump.substr(4)};
+                }
+                std::string encoded;
+                static constexpr char table[] =
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+                const auto *data =
+                    reinterpret_cast<const std::uint8_t *>(dump.data());
+                const std::size_t size = dump.size();
+                encoded.reserve(((size + 2) / 3) * 4);
+                std::size_t i = 0;
+                while (i + 2 < size) {
+                  const std::uint32_t value =
+                      (static_cast<std::uint32_t>(data[i]) << 16) |
+                      (static_cast<std::uint32_t>(data[i + 1]) << 8) |
+                      static_cast<std::uint32_t>(data[i + 2]);
+                  encoded.push_back(table[(value >> 18) & 0x3F]);
+                  encoded.push_back(table[(value >> 12) & 0x3F]);
+                  encoded.push_back(table[(value >> 6) & 0x3F]);
+                  encoded.push_back(table[value & 0x3F]);
+                  i += 3;
+                }
+                if (i < size) {
+                  const std::uint32_t value =
+                      static_cast<std::uint32_t>(data[i]) << 16 |
+                      (i + 1 < size
+                           ? static_cast<std::uint32_t>(data[i + 1]) << 8
+                           : 0);
+                  encoded.push_back(table[(value >> 18) & 0x3F]);
+                  encoded.push_back(table[(value >> 12) & 0x3F]);
+                  encoded.push_back(i + 1 < size ? table[(value >> 6) & 0x3F]
+                                                 : '=');
+                  encoded.push_back('=');
+                }
+                return {true, encoded};
+              });
+  server.bind("SCREENSHOT",
+              [&server, ui = &ui](const Command &command,
+                                  std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: SCREENSHOT"};
+                }
+                auto promise = std::make_shared<std::promise<std::string>>();
+                auto future = promise->get_future();
+                server.enqueue([ui, promise] {
+                  ui->request_screenshot(promise);
+                });
+                if (future.wait_for(std::chrono::seconds(5)) !=
+                    std::future_status::ready) {
+                  return {false, "timeout"};
+                }
+                const std::string result = future.get();
+                if (result.rfind("ERR ", 0) == 0) {
+                  return {false, result.substr(4)};
+                }
+                return {true, result};
+              });
+  server.bind("KEYPRESS",
+              [&server, ui = &ui](const Command &command,
+                                  std::vector<Task> &) -> Reply {
+                if (command.args.empty()) {
+                  return {false,
+                          "usage: KEYPRESS <KEY|TEXT|MOUSE|MOUSEMOVE|SCROLL|PAD|name> ..."};
+                }
+                auto promise = std::make_shared<std::promise<std::string>>();
+                auto future = promise->get_future();
+                server.enqueue([ui, promise, args = command.args] {
+                  std::string error;
+                  if (!ui->emulate_input(args, error)) {
+                    promise->set_value("ERR " + error);
+                    return;
+                  }
+                  promise->set_value("OK");
+                });
+                if (future.wait_for(std::chrono::seconds(5)) !=
+                    std::future_status::ready) {
+                  return {false, "timeout"};
+                }
+                const std::string result = future.get();
+                if (result.rfind("ERR ", 0) == 0) {
+                  return {false, result.substr(4)};
+                }
+                return {true, "ok"};
               });
 }
 } // namespace emerald::edb

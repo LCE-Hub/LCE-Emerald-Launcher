@@ -32,6 +32,7 @@ public:
   bool start(std::uint16_t port = 42069);
   void stop();
   void drain();
+  void enqueue(Task task);
 
 private:
   void loop();

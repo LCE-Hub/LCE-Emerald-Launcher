@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -136,6 +137,57 @@ bool parse_host(const std::string &value, std::string &host) {
   return true;
 }
 
+std::string upper_ascii(std::string value) {
+  for (char &character : value) {
+    if (character >= 'a' && character <= 'z') {
+      character = static_cast<char>(character - 'a' + 'A');
+    }
+  }
+  return value;
+}
+
+int base64_value(char character) {
+  if (character >= 'A' && character <= 'Z') {
+    return character - 'A';
+  }
+  if (character >= 'a' && character <= 'z') {
+    return character - 'a' + 26;
+  }
+  if (character >= '0' && character <= '9') {
+    return character - '0' + 52;
+  }
+  if (character == '+') {
+    return 62;
+  }
+  if (character == '/') {
+    return 63;
+  }
+  return -1;
+}
+
+bool base64_decode(const std::string &input, std::string &output) {
+  output.clear();
+  int value = 0;
+  int bits = -8;
+  for (const unsigned char character : input) {
+    if (character == '=' || character == '\n' || character == '\r' ||
+        character == ' ' || character == '\t') {
+      break;
+    }
+    const int digit = base64_value(static_cast<char>(character));
+    if (digit < 0) {
+      return false;
+    }
+    value = (value << 6) + digit;
+    bits += 6;
+    if (bits >= 0) {
+      output.push_back(static_cast<char>((value >> bits) & 0xFF));
+      bits -= 8;
+    }
+  }
+  return true;
+}
+
 socket_t connect_to(const std::string &host, std::uint16_t port) {
   addrinfo hints{};
   hints.ai_family = AF_UNSPEC;
@@ -186,6 +238,45 @@ bool send_command(socket_t handle, const std::string &token,
   if (!read_line(handle, response)) {
     std::cerr << "edb: failed to read response\n";
     return false;
+  }
+  const std::string name = upper_ascii(parts[0]);
+  if (name == "SCREENSHOT" && response.rfind("OK ", 0) == 0) {
+    const std::string payload = response.substr(3);
+    std::string png;
+    if (!base64_decode(payload, png)) {
+      std::cerr << "edb: failed to decode screenshot\n";
+      return false;
+    }
+    const std::string path = "/tmp/edb-screenshot.png";
+    std::ofstream file(path, std::ios::binary);
+    if (!file) {
+      std::cerr << "edb: failed to write screenshot\n";
+      return false;
+    }
+    file.write(png.data(), static_cast<std::streamsize>(png.size()));
+    file.close();
+#ifndef _WIN32
+    const int result = std::system(("kitten icat " + path).c_str());
+    if (result != 0) {
+      std::cout << path << "\n";
+    }
+#else
+    std::cout << path << "\n";
+#endif
+    return true;
+  }
+  if (name == "DUMP" && response.rfind("OK ", 0) == 0) {
+    const std::string payload = response.substr(3);
+    std::string dump;
+    if (!base64_decode(payload, dump)) {
+      std::cerr << "edb: failed to decode dump\n";
+      return false;
+    }
+    std::cout << dump;
+    if (dump.empty() || dump.back() != '\n') {
+      std::cout << "\n";
+    }
+    return true;
   }
   std::cout << response << "\n";
   return true;

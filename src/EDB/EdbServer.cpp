@@ -234,6 +234,11 @@ void Server::drain() {
   }
 }
 
+void Server::enqueue(Task task) {
+  std::lock_guard<std::mutex> lock(queue_mutex_);
+  queue_.push_back(std::move(task));
+}
+
 void Server::loop() {
   std::vector<Client> clients;
   while (running_.load()) {
