@@ -24,6 +24,7 @@ struct SDL_Window;
 struct SDL_Renderer;
 struct SDL_Gamepad;
 namespace emerald::ui {
+class ColEditorView;
 class PckEditorView;
 class VersionsView;
 class WorkshopView;
@@ -66,6 +67,7 @@ private:
   ui::VersionsView *versions_view_ = nullptr;
   ui::WorkshopView *workshop_view_ = nullptr;
   ui::PckEditorView *pck_editor_view_ = nullptr;
+  ui::ColEditorView *col_editor_view_ = nullptr;
   ui::UiServices ui_services_;
   ui::ClickVfx click_vfx_;
   std::vector<SDL_Gamepad *> gamepads_;

@@ -104,6 +104,9 @@ std::string view_details(const std::string &view) {
   if (view == "pck-editor") {
       return "Editing a PCK file";
   }
+  if (view == "col-editor") {
+      return "Editing a COL file";
+  }
   return "In Menus";
 }
 } // namespace

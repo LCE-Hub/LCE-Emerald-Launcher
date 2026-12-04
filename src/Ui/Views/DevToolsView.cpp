@@ -19,15 +19,14 @@ Json DevToolsView::data(const UiServices &services) const {
   };
   Json tools = Json::array();
   for (const auto &def : defs) {
-    const bool available = def.second == "pck-editor";
     Json tool = Json::object();
     tool["id"] = def.first;
     tool["name"] = text(services, "devtools.tools." + def.first, def.first);
     tool["action"] = "devtools.open:" + def.second;
     tool["icon"] = "/images/tools/" + def.first + ".png";
-    tool["rowClass"] = available ? "dt-row dt-row-ready" : "dt-row dt-row-soon";
-    tool["iconClass"] = available ? "dt-icon" : "dt-icon dt-icon-dim";
-    tool["nameClass"] = available ? "dt-name" : "dt-name dt-name-dim";
+    tool["rowClass"] = "dt-row dt-row-ready";
+    tool["iconClass"] = "dt-icon";
+    tool["nameClass"] = "dt-name";
     tools.push_back(std::move(tool));
   }
   data["tools"] = std::move(tools);
@@ -48,17 +47,9 @@ bool DevToolsView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "devtools.open") {
-    if (argument == "pck-editor") {
       if (services.navigate) {
-        services.navigate("pck-editor");
+        services.navigate(argument);
       }
-      return true;
-    }
-    if (services.notify) {
-      services.notify(text(services, "home.developerTools", "Developer Tools"),
-                      text(services, "devtools.comingSoon", "Coming Soon"),
-                      ToastVariant::Error, "");
-    }
     return true;
   }
   return false;

@@ -3,6 +3,7 @@
 #include "Core/Log.hpp"
 #include "Platform/AndroidBridge.hpp"
 #include "Skins/SkinAssets.hpp"
+#include "lazuli/Notifications.hpp"
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_video.h>
 #include <algorithm>
@@ -627,7 +628,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     selected_asset_id_.clear();
     search_.clear();
     next_id_ = 1;
-    notify(services, "pckEditor.newPckCreated", "New PCK Created");
+    notify(services, "pckEditor.newPckCreated", "New PCK Created", ToastVariant::Update);
     return true;
   }
   if (verb == "pck.save") {
@@ -694,7 +695,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
                         pck_->files.end());
       if (pck_->files.size() != before) {
         selected_asset_id_ = pck_->files.empty() ? std::string() : pck_->files.front().id;
-        notify(services, "pckEditor.deleted", "Deleted: " + removed_name);
+        notify(services, "pckEditor.deleted", "Deleted: " + removed_name, ToastVariant::Error);
       }
     }
     return true;

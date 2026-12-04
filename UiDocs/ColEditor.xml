@@ -1,0 +1,266 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .col-title {
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .col-file-badge {
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #ffff55;
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #444444;
+      border-width: 1px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .col-panel {
+      border-image: url(/images/FJ_Panel9Grid.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .col-recess {
+      border-image: url(/images/FJ_PanelRecess.png) 12px fill / 12px;
+      border-width: 12px;
+    }
+    .col-toolbar-btn {
+      height: 40px;
+      padding: 14px;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .col-toolbar-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .col-toolbar-btn-disabled {
+      opacity: 0.5;
+      color: #808080;
+    }
+    .col-toolbar-btn-disabled:hover {
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      color: #808080;
+    }
+    .col-clear-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .col-clear-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .col-tabs {
+      width: 100%;
+      height: 54px;
+      gap: 0px;
+      padding: 0px 1px;
+      margin-bottom: -8px;
+    }
+    .col-tab {
+      width: 300px;
+      height: 64px;
+      align: center;
+      text-align: center;
+      font-size: 20px;
+      color: #333333;
+      border-image: url(/images/LargeTabOff.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .col-tab-active {
+      border-image: url(/images/LargeTab.png) 32px fill / 20px;
+    }
+    .col-detail-label {
+      font-size: 12px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-transform: uppercase;
+    }
+    .col-detail-value {
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .col-row {
+      width: 100%;
+      padding: 0px;
+      gap: 8px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .col-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .col-name-input {
+      width: 300px;
+      font-size: 14px;
+    }
+    .col-color-input {
+      width: 200px;
+      font-size: 14px;
+    }
+    .col-swatch {
+      width: 24px;
+      height: 24px;
+      border-width: 1px;
+    }
+    .col-icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 4px;
+      background-image: /images/checkbox.png;
+    }
+    .col-icon-btn:hover {
+      background-image: /images/checkbox_highlighted.png;
+    }
+    .col-delete-icon {
+      width: 20px;
+      height: 20px;
+    }
+    .col-empty-icon {
+      width: 72px;
+      height: 72px;
+      opacity: 0.4;
+    }
+    .col-empty-text {
+      font-size: 18px;
+      color: #cccccc;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .col-empty-sub {
+      font-size: 14px;
+      color: #999999;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .col-back {
+      width: 288px;
+      height: 48px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Layout_Button_Bmp.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .col-back:hover {
+      border-image: url(/images/Layout_Button_Over.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+  </style>
+  <view id="col-editor">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" padding="24 32 56 32" gap="8">
+      <row width="1216px" height="44px" align="center" gap="8">
+        <label class="col-title" text="{{title}}" align="center" />
+        <label if="{{hasCol}}" class="col-file-badge" text="{{openedName}}" align="center" />
+        <label if="{{hasCol}}" class="col-file-badge" text="{{versionLabel}}" align="center" />
+        <column flex="1" />
+        <button class="col-toolbar-btn" onclick="col.open" align="center">
+          <label text="{{openLabel}}" />
+        </button>
+        <button class="{{saveClass}}" onclick="col.save" align="center">
+          <label text="{{saveLabel}}" />
+        </button>
+      </row>
+      <column if="{{noCol}}" class="col-panel" width="1216px" height="518px" padding="10" align="center" justify="center">
+        <column class="col-recess" width="100%" height="98%" align="center" justify="center" gap="16">
+          <image class="col-empty-icon" src="/images/tools/col.png" fit="contain" align="center" />
+          <label class="col-empty-text" text="{{openToBegin}}" align="center" text-align="center" />
+          <button class="col-toolbar-btn" onclick="col.open" align="center">
+            <label text="{{openLabel}}" />
+          </button>
+        </column>
+      </column>
+      <column if="{{hasCol}}" width="1216px" gap="8">
+        <row class="col-tabs">
+          <row width="3px" />
+          <button class="col-tab {{colorsTabClass}}" onclick="col.tab:colors">
+            <label text="{{colorsTabLabel}}" align="center" text-align="center" />
+          </button>
+          <button class="col-tab {{worldTabClass}}" onclick="col.tab:world">
+            <label text="{{worldColorsTabLabel}}" align="center" text-align="center" />
+          </button>
+          <column flex="1" />
+        </row>
+        <column class="col-panel" width="1216px" height="470px" padding="8" gap="8">
+          <row width="100%" height="40px" gap="8" align="center">
+            <label class="col-detail-label" text="{{searchLabel}}" align="center" />
+            <textinput id="col-search" flex="1" value="{{search}}" onsubmit="col.search" align="center" />
+            <button if="{{hasSearch}}" class="col-clear-btn" onclick="col.search.clear" align="center">
+              <label text="X" />
+            </button>
+            <button class="col-toolbar-btn" onclick="{{addAction}}" align="center">
+              <label text="{{addLabel}}" />
+            </button>
+          </row>
+          <row width="100%" height="26px" gap="8" padding="0 28px" align="center">
+            <label class="col-detail-label" width="300px" text="{{nameLabel}}" />
+            <label if="{{activeColors}}" class="col-detail-label" width="232px" text="{{colorLabel}}" />
+            <label if="{{activeWorldColors}}" class="col-detail-label" width="232px" text="{{waterLabel}}" />
+            <label if="{{activeWorldColors}}" class="col-detail-label" width="232px" text="{{underwaterLabel}}" />
+            <label if="{{activeWorldColors}}" class="col-detail-label" width="232px" text="{{fogLabel}}" />
+            <column if="{{activeColors}}" flex="1" />
+            <column if="{{activeWorldColors}}" flex="1" />
+            <label class="col-detail-label" width="36px" text="{{removeLabel}}" align="center" />
+          </row>
+          <scroll if="{{activeColors}}" class="col-recess" width="100%" height="354px" hcap="true" hide-partial="true">
+            <column width="100%" gap="4" padding="4">
+              <column if="{{noColors}}" width="100%" height="320px" align="center" justify="center">
+                <label class="col-empty-sub" text="{{colorsEmptyLabel}}" align="center" text-align="center" />
+              </column>
+              <row foreach="{{colors}}" as="entry" class="col-row" align="center">
+                <textinput class="col-name-input" value="{{entry.name}}" onsubmit="{{entry.nameAction}}" />
+                <row width="232px" gap="8" align="center">
+                  <column class="col-swatch" style="background:#{{entry.hex}}" />
+                  <textinput class="col-color-input" value="{{entry.hex}}" onsubmit="{{entry.colorAction}}" />
+                </row>
+                <column flex="1" />
+                <button class="col-icon-btn" onclick="{{entry.deleteAction}}" align="center">
+                  <image class="col-delete-icon" src="/images/Trash_Bin_Icon.png" fit="contain" />
+                </button>
+              </row>
+            </column>
+          </scroll>
+          <scroll if="{{activeWorldColors}}" class="col-recess" width="100%" height="364px" hcap="true" hide-partial="true">
+            <column width="100%" gap="4" padding="4">
+              <column if="{{noWorldColors}}" width="100%" height="320px" align="center" justify="center">
+                <label class="col-empty-sub" text="{{worldEmptyLabel}}" align="center" text-align="center" />
+              </column>
+              <row foreach="{{worldColors}}" as="entry" class="col-row" align="center">
+                <textinput class="col-name-input" value="{{entry.name}}" onsubmit="{{entry.nameAction}}" />
+                <row width="232px" gap="8" align="center">
+                  <column class="col-swatch" style="background:#{{entry.hex}}" />
+                  <textinput class="col-color-input" value="{{entry.waterHex}}" onsubmit="{{entry.waterAction}}" />
+                </row>
+                <row width="232px" gap="8" align="center">
+                  <column class="col-swatch" style="background:#{{entry.hex}}" />
+                  <textinput class="col-color-input" value="{{entry.underwaterHex}}" onsubmit="{{entry.underwaterAction}}" />
+                </row>
+                <row width="232px" gap="8" align="center">
+                  <column class="col-swatch" style="background:#{{entry.hex}}" />
+                  <textinput class="col-color-input" value="{{entry.fogHex}}" onsubmit="{{entry.fogAction}}" />
+                </row>
+                <column flex="1" />
+                <button class="col-icon-btn" onclick="{{entry.deleteAction}}" align="center">
+                  <image class="col-delete-icon" src="/images/Trash_Bin_Icon.png" fit="contain" />
+                </button>
+              </row>
+            </column>
+          </scroll>
+        </column>
+      </column>
+      <button class="col-back" align="center" onclick="col.back">
+        <label text="{{backLabel}}" />
+      </button>
+    </column>
+  </view>
+</ui>

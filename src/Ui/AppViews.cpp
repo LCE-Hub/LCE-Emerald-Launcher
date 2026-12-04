@@ -1,5 +1,6 @@
 #include "Ui/AppViews.hpp"
 #include "Ui/View.hpp"
+#include "Ui/Views/ColEditorView.hpp"
 #include "Ui/Views/CreditsView.hpp"
 #include "Ui/Views/DevToolsView.hpp"
 #include "Ui/Views/GoldMapperView.hpp"
@@ -16,7 +17,8 @@
 #include "Ui/Views/WorkshopView.hpp"
 namespace emerald::ui {
 void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
-                    WorkshopView **workshop_view, PckEditorView **pck_editor_view) {
+                    WorkshopView **workshop_view, PckEditorView **pck_editor_view,
+                    ColEditorView **col_editor_view) {
   ui.register_screen(std::make_unique<HomeView>());
   ui.register_screen(std::make_unique<SettingsView>());
   ui.register_screen(std::make_unique<SetupView>());
@@ -42,6 +44,11 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
     *pck_editor_view = pck_editor.get();
   }
   ui.register_screen(std::move(pck_editor));
+  auto col_editor = std::make_unique<ColEditorView>();
+  if (col_editor_view != nullptr) {
+    *col_editor_view = col_editor.get();
+  }
+  ui.register_screen(std::move(col_editor));
   ui.register_screen(std::make_unique<OverlayView>());
 }
 } // namespace emerald::ui
