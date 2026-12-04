@@ -2,6 +2,8 @@
 #include "Core/EmbeddedAssets.hpp"
 #include "Core/Log.hpp"
 #include "Core/Paths.hpp"
+#include "EDB/Commands.hpp"
+#include "EDB/EdbServer.hpp"
 #include "Launch/Servers.hpp"
 #include "Migration/Migration.hpp"
 #include "Skins/SkinElements.hpp"
@@ -405,6 +407,12 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
     return false;
   }
   ui_->set_language(config_.data().language.value_or("en"));
+  edb_ = std::make_unique<edb::Server>();
+  edb::register_commands(*edb_, *ui_);
+  launch_.set_edb_token(edb_->token());
+  if (!edb_->start()) {
+    core::warn("edb: server unavailable");
+  }
   //neo: note: dont args[0] without checking length first.. it segfaults lol
   if (!args.empty() && args.size() > 0) { //neo: im very scared of segfaults.
       if (args.at(0).starts_with("emerald://") || args.at(0).starts_with("emeraldlauncher://") || args.at(0).starts_with("discord-1482504445152460871://")) {
@@ -501,6 +509,10 @@ void Application::handle_hyperlink(std::string_view url) {
 }
 
 void Application::shutdown() {
+  if (edb_) {
+    edb_->stop();
+    edb_.reset();
+  }
   workshop_.stop();
   update_checker_.stop();
   audio_.shutdown();
@@ -813,6 +825,9 @@ int Application::run(const std::vector<std::string_view>& args) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       handle_event(event);
+    }
+    if (edb_ != nullptr) {
+      edb_->drain();
     }
     render();
   }

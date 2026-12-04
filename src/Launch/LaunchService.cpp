@@ -88,6 +88,10 @@ bool LaunchService::start(const std::string &instance_id,
       instance_launch_arguments(config, instance_id);
   context.extra_args.insert(context.extra_args.end(), instance_args.begin(),
                             instance_args.end());
+  if (!edb_token_.empty()) {
+    context.extra_args.emplace_back("-edbtoken");
+    context.extra_args.push_back(edb_token_);
+  }
 
 #if defined(__ANDROID__)
   if (!platform::android_bridge_start(working_dir, platform::BridgeAction::Play,

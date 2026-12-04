@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 namespace emerald::launch {
 struct LaunchSnapshot {
@@ -30,6 +31,7 @@ public:
   bool start(const std::string &instance_id,
              const std::vector<config::McServer> &servers,
              const std::vector<std::string> &extra_args = {});
+  void set_edb_token(std::string token) { edb_token_ = std::move(token); }
   void stop();
   void poll();
   void android_returned();
@@ -55,6 +57,7 @@ private:
   std::filesystem::path app_data_dir_;
   std::filesystem::path dlc_source_;
   std::filesystem::path skin_pck_;
+  std::string edb_token_;
   GameLauncher launcher_;
   MacosRuntime macos_;
   instances::RunnerDownloader runners_;

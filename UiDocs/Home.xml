@@ -71,10 +71,13 @@
                     />
         </column>
         <row gap="16" align="center">
-          <button class="sq-btn" onclick="go:skins">
+          <button class="sq-btn" onclick="go:skins" id="skins">
             <image class="sq-btn-icon" src="/images/Change_Skin_Icon.png" fit="contain" />
           </button>
-          <button class="sq-btn" onclick="go:lceonline">
+          <button class="sq-btn" onclick="go:screenshots" id="screenshots">
+            <image class="sq-btn-icon" src="/images/Screenshots_Icon.png" fit="contain" />
+          </button>
+          <button class="sq-btn" onclick="go:lceonline" id="lceonline">
             <image class="sq-btn-icon" src="/images/lce_online.png" fit="contain" />
           </button>
         </row>

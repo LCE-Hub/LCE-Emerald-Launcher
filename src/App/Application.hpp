@@ -28,6 +28,9 @@ class PckEditorView;
 class VersionsView;
 class WorkshopView;
 }
+namespace emerald::edb {
+class Server;
+}
 namespace emerald::app {
 class Application {
 public:
@@ -59,6 +62,7 @@ private:
   launch::LaunchService launch_;
   lce::LceOnlineService lce_online_;
   std::unique_ptr<lazuli::UiSystem> ui_;
+  std::unique_ptr<edb::Server> edb_;
   ui::VersionsView *versions_view_ = nullptr;
   ui::WorkshopView *workshop_view_ = nullptr;
   ui::PckEditorView *pck_editor_view_ = nullptr;

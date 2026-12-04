@@ -151,6 +151,7 @@ set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific ord
     Ui/Views/CreditsView.cpp
     Ui/Views/SkinsView.cpp
     Ui/Views/SkinEditorView.cpp
+    Ui/Views/ScreenshotsView.cpp
     Ui/Views/GoldMapperView.cpp
     Ui/Views/WorkshopView.cpp
     Ui/Views/DevToolsView.cpp
@@ -180,11 +181,14 @@ target_link_libraries(emerald_ui
 )
 
 emerald_apply_warnings(emerald_ui)
+set(EMERALD_APP_SOURCES
+    Main.cpp
+    App/Application.cpp
+    EDB/EdbServer.cpp
+    EDB/Commands.cpp
+)
 if(EMERALD_ANDROID)
-    add_library(emerald SHARED
-        Main.cpp
-        App/Application.cpp
-    )
+    add_library(emerald SHARED ${EMERALD_APP_SOURCES})
     set_target_properties(emerald PROPERTIES
         OUTPUT_NAME "main"
     )
@@ -193,8 +197,7 @@ else()
     add_executable(emerald
         WIN32
         MACOSX_BUNDLE
-        Main.cpp
-        App/Application.cpp
+        ${EMERALD_APP_SOURCES}
     )
 
     set_target_properties(emerald PROPERTIES

@@ -45,6 +45,7 @@
   - [macOS](#macos)
   - [GNU/Linux](#gnulinux)
 - [Building from Source](#building-from-source)
+- [Emerald Debugging Protocol (EDB)](#emerald-debugging-protocol-edb)
 - [Troubleshooting](#troubleshooting)
 - [Acknowledgments](#acknowledgments)
 - [License](#license)
@@ -202,6 +203,30 @@ sudo dnf install webkit2gtk4.1-devel libappindicator-gtk3-devel librsvg2-devel p
 ## Building from Source
 
 Refer to [BUILDING.md](BUILDING.md).
+
+---
+
+## Emerald Debugging Protocol (EDB)
+
+EDB is a *very* small local TCP server built into the launcher for debugging and live UI work. Implementing it in other launchers is welcome as well. It starts automatically with the launcher and listens on `127.0.0.1:42069`
+
+EDB is intentionally bound to loopback only (except for Android being on any), so it is not reachable from other machines.
+
+### Protocol
+
+Commands are newline-terminated text. Arguments containing spaces must be quoted:
+
+```text
+[TOKEN]:COMMAND "argument with spaces" "another one lol"
+```
+
+Command names are case-insensitive. Token is required except for the LIST command . Example responses:
+
+```
+OK
+OK queued
+ERR unknown command: YAOI
+```
 
 ---
 
