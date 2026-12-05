@@ -12,6 +12,7 @@
 #include "Ui/AppViews.hpp"
 #include "Ui/Views/ArcEditorView.hpp"
 #include "Ui/Views/ColEditorView.hpp"
+#include "Ui/Views/GrfEditorView.hpp"
 #include "Ui/Views/LocEditorView.hpp"
 #include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/VersionsView.hpp"
@@ -279,7 +280,8 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
                                            resource_root / "i18n");
   ui_->set_status_text(EMERALD_VERSION_TEXT);
   ui::register_views(*ui_, &versions_view_, &workshop_view_, &pck_editor_view_,
-                     &col_editor_view_, &arc_editor_view_, &loc_editor_view_);
+                     &col_editor_view_, &arc_editor_view_, &grf_editor_view_,
+                              &loc_editor_view_);
   ui::UiServices &services = ui_services_;
   services.config = &config_;
   services.playtime = &playtime_;
@@ -686,6 +688,10 @@ void Application::render() {
   }
   if (arc_editor_view_ != nullptr &&
       arc_editor_view_->consume_file_picks(ui_services_)) {
+    ui_->invalidate();
+  }
+  if (grf_editor_view_ != nullptr &&
+      grf_editor_view_->consume_file_picks(ui_services_)) {
     ui_->invalidate();
   }
   if (loc_editor_view_ != nullptr &&

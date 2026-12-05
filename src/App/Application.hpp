@@ -26,6 +26,7 @@ struct SDL_Gamepad;
 namespace emerald::ui {
 class ArcEditorView;
 class ColEditorView;
+class GrfEditorView;
 class LocEditorView;
 class PckEditorView;
 class VersionsView;
@@ -71,6 +72,7 @@ private:
   ui::PckEditorView *pck_editor_view_ = nullptr;
   ui::ColEditorView *col_editor_view_ = nullptr;
   ui::ArcEditorView *arc_editor_view_ = nullptr;
+  ui::GrfEditorView *grf_editor_view_ = nullptr;
   ui::LocEditorView *loc_editor_view_ = nullptr;
   ui::UiServices ui_services_;
   ui::ClickVfx click_vfx_;

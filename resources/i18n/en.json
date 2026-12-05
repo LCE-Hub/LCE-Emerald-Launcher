@@ -214,7 +214,8 @@
       "col": "COL Editor",
       "options": "Options Editor",
       "model": "Model Editor"
-    }
+    },
+    "grf": "GRF Editor"
   },
   "guides": {
     "communityGuides": "Community Guides",
@@ -342,7 +343,20 @@
     "removed": "Removed {{name}}",
     "savedSuccessfully": "GRF Saved Successfully",
     "failedToSave": "Failed to save GRF",
-    "props": "[{{count}} props]"
+    "props": "[{{count}} props]",
+    "filesCount": "Files ({{count}})",
+    "selectNode": "Select a rule node to view parameters",
+    "parameters": "Parameters",
+    "name": "Name",
+    "value": "Value",
+    "edit": "Edit",
+    "editParameter": "Edit Parameter",
+    "parameterName": "Parameter",
+    "parameterValue": "Value",
+    "propsCount": "{{count}} props",
+    "parameterUpdated": "Parameter Updated",
+    "unsaved": "Unsaved GRF",
+    "noParams": "This node has no parameters"
   },
   "optionsEditor": {
     "title": "Options Editor",

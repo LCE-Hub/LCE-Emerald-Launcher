@@ -214,7 +214,8 @@
       "col": "Редактор COL",
       "options": "Редактор параметров",
       "model": "Редактор моделей"
-    }
+    },
+    "grf": "Редактор GRF"
   },
   "guides": {
     "communityGuides": "Руководства сообщества",
@@ -342,7 +343,20 @@
     "removed": "Удален {{name}}",
     "savedSuccessfully": "Файл GRF успешно сохранён",
     "failedToSave": "Не удалось сохранить GRF",
-    "props": "[Свойств: {{count}}]"
+    "props": "[Свойств: {{count}}]",
+    "filesCount": "Файлы ({{count}})",
+    "selectNode": "Выберите узел правил для просмотра параметров",
+    "parameters": "Параметры",
+    "name": "Имя",
+    "value": "Значение",
+    "edit": "Изменить",
+    "editParameter": "Изменить параметр",
+    "parameterName": "Параметр",
+    "parameterValue": "Значение",
+    "propsCount": "{{count}} свойств",
+    "parameterUpdated": "Параметр обновлён",
+    "unsaved": "Несохранённый GRF",
+    "noParams": "У этого узла нет параметров"
   },
   "optionsEditor": {
     "title": "Редактор параметров",

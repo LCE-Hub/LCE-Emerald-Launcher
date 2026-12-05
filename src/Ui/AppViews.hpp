@@ -3,6 +3,7 @@
 namespace emerald::ui {
 class ArcEditorView;
 class ColEditorView;
+class GrfEditorView;
 class LocEditorView;
 class PckEditorView;
 class VersionsView;
@@ -13,5 +14,6 @@ void register_views(lazuli::UiSystem &ui,
                     PckEditorView **pck_editor_view = nullptr,
                     ColEditorView **col_editor_view = nullptr,
                     ArcEditorView **arc_editor_view = nullptr,
+                    GrfEditorView **grf_editor_view = nullptr,
                     LocEditorView **loc_editor_view = nullptr);
 } // namespace emerald::ui

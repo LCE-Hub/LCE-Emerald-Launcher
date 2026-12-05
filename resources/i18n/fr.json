@@ -214,7 +214,8 @@
       "col": "Editeur COL",
       "options": "Editeur d'options",
       "model": "Editeur de modèles"
-    }
+    },
+    "grf": "Editeur GRF"
   },
   "guides": {
     "communityGuides": "Guides communautaires",
@@ -342,7 +343,20 @@
     "removed": "{{name}} supprimé",
     "savedSuccessfully": "GRF sauvé avec succès",
     "failedToSave": "Sauvegarde GRF échoué",
-    "props": "[{{count}} objets]"
+    "props": "[{{count}} objets]",
+    "filesCount": "Fichiers ({{count}})",
+    "selectNode": "Sélectionnez un nœud pour voir les paramètres",
+    "parameters": "Paramètres",
+    "name": "Nom",
+    "value": "Valeur",
+    "edit": "Modifier",
+    "editParameter": "Modifier le paramètre",
+    "parameterName": "Paramètre",
+    "parameterValue": "Valeur",
+    "propsCount": "{{count}} props",
+    "parameterUpdated": "Paramètre mis à jour",
+    "unsaved": "GRF non enregistré",
+    "noParams": "Ce nœud n'a pas de paramètres"
   },
   "optionsEditor": {
     "title": "Editeur d'options",

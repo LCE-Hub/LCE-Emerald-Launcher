@@ -110,6 +110,9 @@ std::string view_details(const std::string &view) {
   if (view == "arc-editor") {
       return "Editing an ARC file";
   }
+  if (view == "grf-editor") {
+      return "Editing a GRF file";
+  }
   if (view == "loc-editor") {
       return "Editing a LOC file";
   }
