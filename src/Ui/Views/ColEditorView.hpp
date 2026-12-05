@@ -1,5 +1,6 @@
 #pragma once
 #include "Ui/View.hpp"
+#include <Formats/Col.hpp>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -8,24 +9,6 @@
 namespace emerald::ui {
 class ColEditorView : public View {
 public:
-  struct ColorEntry {
-    std::string name;
-    std::uint32_t color = 0xFFFFFFFFU;
-  };
-
-  struct WorldColorEntry {
-    std::string name;
-    std::uint32_t water_color = 0xFFFFFFFFU;
-    std::uint32_t underwater_color = 0xFFFFFFFFU;
-    std::uint32_t fog_color = 0xFFFFFFFFU;
-  };
-
-  struct ColFile {
-    std::int32_t version = 0;
-    std::vector<ColorEntry> colors;
-    std::vector<WorldColorEntry> world_colors;
-  };
-
   struct PendingPick {
     enum class Kind { OpenCol, SaveCol };
     Kind kind = Kind::OpenCol;
@@ -49,7 +32,7 @@ private:
                     const std::string &fallback, const std::string &name,
                     ToastVariant variant = ToastVariant::Steam);
 
-  std::optional<ColFile> col_;
+  std::optional<formats::ColFile> col_;
   std::string opened_path_;
   std::string search_;
   std::string active_tab_ = "colors";

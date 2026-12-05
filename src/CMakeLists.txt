@@ -1,6 +1,7 @@
 set(EMERALD_GENERATED_DIR "${CMAKE_BINARY_DIR}/generated")
 option(EMERALD_ANDROID "Build the launcher as an Android shared library" OFF)
 file(MAKE_DIRECTORY "${EMERALD_GENERATED_DIR}")
+add_subdirectory(Formats)
 set(EMERALD_EMBED_OUTPUT "${EMERALD_GENERATED_DIR}/EmbeddedAssets.cpp")
 if(EMERALD_PREGENERATED_EMBED)
     set(EMERALD_EMBED_OUTPUT "${EMERALD_PREGENERATED_EMBED}")
@@ -159,7 +160,6 @@ set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific ord
     Ui/Views/ColEditorView.cpp
     Skins/SkinLibrary.cpp
     Skins/SkinAssets.cpp
-    Skins/SkinPck.cpp
     Skins/SkinFetch.cpp
     Skins/SkinSync.cpp
     Skins/SkinModel3D.cpp
@@ -173,6 +173,7 @@ target_link_libraries(emerald_ui
     PUBLIC
         emerald_core
         emerald_audio
+        emerald_formats
         lazuli
     PRIVATE
         SDL3::SDL3

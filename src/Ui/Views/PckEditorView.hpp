@@ -1,6 +1,6 @@
 #pragma once
-#include "Skins/SkinPck.hpp"
 #include "Ui/View.hpp"
+#include <Formats/Pck.hpp>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -31,12 +31,12 @@ private:
   void export_all_dialog();
   bool load_pck(const std::filesystem::path &path, UiServices &services);
   bool save_pck(const std::filesystem::path &path, UiServices &services);
-  skins::PckAsset *selected_asset();
-  const skins::PckAsset *selected_asset() const;
+  formats::PckAsset *selected_asset();
+  const formats::PckAsset *selected_asset() const;
   void notify(UiServices &services, const std::string &key,
               const std::string &fallback, ToastVariant variant = ToastVariant::Steam);
 
-  std::optional<skins::PckFile> pck_;
+  std::optional<formats::PckFile> pck_;
   std::string opened_path_;
   std::string selected_asset_id_;
   std::string search_;

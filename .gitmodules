@@ -13,3 +13,6 @@
 [submodule "Lazuli"]
 	path = Lazuli
 	url = https://github.com/LCE-Hub/Lazuli
+[submodule "src/Formats"]
+	path = src/Formats
+	url = https://github.com/LCE-Hub/libemeraldformats

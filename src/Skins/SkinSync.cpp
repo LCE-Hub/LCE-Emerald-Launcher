@@ -3,9 +3,9 @@
 #include "Instances/InstanceManager.hpp"
 #include "Skins/SkinAssets.hpp"
 #include "Skins/SkinLibrary.hpp"
-#include "Skins/SkinPck.hpp"
 #include "Ui/EditionResolver.hpp"
 #include "Core/Fs.hpp"
+#include <Formats/Pck.hpp>
 #include <algorithm>
 #include <cstring>
 #include <string>
@@ -72,7 +72,7 @@ bool sync_skin_pck(const config::AppConfig &config,
       slim ? (edition_not_support_slim_skins ? "0x00041800" : "0x00080000")
            : (is_modern_height ? "0x00040000" : "0x00000000");
 
-  std::vector<PckProperty> boxes;
+  std::vector<formats::PckProperty> boxes;
   if (slim && edition_not_support_slim_skins) {
     boxes.push_back({"BOX", "ARM0 -2 -2 -2 3 12 4 40 16 0 0 0"});
     boxes.push_back({"BOX", "ARM1 -1 -2 -2 3 12 4 40 16 0 1 0"});
@@ -88,11 +88,11 @@ bool sync_skin_pck(const config::AppConfig &config,
   }
 
   const std::string seed = seeded_id(username);
-  std::vector<PckAsset> files;
-  PckAsset skin_asset;
+  std::vector<formats::PckAsset> files;
+  formats::PckAsset skin_asset;
   skin_asset.id = "dlcskin" + seed;
   skin_asset.path = "dlcskin" + seed + ".png";
-  skin_asset.type = PckAssetType::Skin;
+  skin_asset.type = formats::PckAssetType::Skin;
   skin_asset.size = static_cast<std::uint32_t>(skin_png->size());
   skin_asset.data = *skin_png;
   skin_asset.properties = {
@@ -101,31 +101,31 @@ bool sync_skin_pck(const config::AppConfig &config,
       {"FREE", "1"},
       {"ANIM", anim_value},
   };
-  for (const PckProperty &box : boxes) {
+  for (const formats::PckProperty &box : boxes) {
     skin_asset.properties.push_back(box);
   }
   skin_asset.properties.push_back({"THEMENAME", "Emerald Launcher"});
   skin_asset.properties.push_back({"CAPEPATH", "dlccape" + seed + ".png"});
   files.push_back(std::move(skin_asset));
   if (cape_png.has_value()) {
-    PckAsset cape_asset;
+    formats::PckAsset cape_asset;
     cape_asset.id = "dlccape" + seed;
     cape_asset.path = "dlccape" + seed + ".png";
-    cape_asset.type = PckAssetType::Cape;
+    cape_asset.type = formats::PckAssetType::Cape;
     cape_asset.size = static_cast<std::uint32_t>(cape_png->size());
     cape_asset.data = *cape_png;
     cape_asset.properties = {};
     files.push_back(std::move(cape_asset));
   }
 
-  PckFile pck;
+  formats::PckFile pck;
   pck.version = 3;
   pck.endianness = "little";
   pck.xml_support = false;
   pck.properties = {"ANIM", "DISPLAYNAME", "THEMENAME", "GAME_FLAGS", "FREE",
                     "BOX"};
   pck.files = std::move(files);
-  const std::vector<std::uint8_t> pck_buffer = serialize_pck(pck);
+  const std::vector<std::uint8_t> pck_buffer = formats::serialize_pck(pck);
   const std::string bytes(reinterpret_cast<const char *>(pck_buffer.data()),
                           pck_buffer.size());
   return core::write_file(destination, bytes);

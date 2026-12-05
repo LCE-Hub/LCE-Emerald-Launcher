@@ -28,43 +28,43 @@ std::string lower(std::string value) {
   return value;
 }
 
-std::string asset_type_name(skins::PckAssetType type) {
+std::string asset_type_name(formats::PckAssetType type) {
   switch (type) {
-  case skins::PckAssetType::Skin: return "SKIN";
-  case skins::PckAssetType::Cape: return "CAPE";
-  case skins::PckAssetType::Texture: return "TEXTURE";
-  case skins::PckAssetType::UiData: return "UI_DATA";
-  case skins::PckAssetType::Info: return "INFO";
-  case skins::PckAssetType::TexturePackInfo: return "TEXTURE_PACK_INFO";
-  case skins::PckAssetType::Localisation: return "LOCALISATION";
-  case skins::PckAssetType::GameRules: return "GAME_RULES";
-  case skins::PckAssetType::AudioData: return "AUDIO_DATA";
-  case skins::PckAssetType::ColourTable: return "COLOUR_TABLE";
-  case skins::PckAssetType::GameRulesHeader: return "GAME_RULES_HEADER";
-  case skins::PckAssetType::SkinData: return "SKIN_DATA";
-  case skins::PckAssetType::Models: return "MODELS";
-  case skins::PckAssetType::Behaviours: return "BEHAVIOURS";
-  case skins::PckAssetType::Materials: return "MATERIALS";
+  case formats::PckAssetType::Skin: return "SKIN";
+  case formats::PckAssetType::Cape: return "CAPE";
+  case formats::PckAssetType::Texture: return "TEXTURE";
+  case formats::PckAssetType::UiData: return "UI_DATA";
+  case formats::PckAssetType::Info: return "INFO";
+  case formats::PckAssetType::TexturePackInfo: return "TEXTURE_PACK_INFO";
+  case formats::PckAssetType::Localisation: return "LOCALISATION";
+  case formats::PckAssetType::GameRules: return "GAME_RULES";
+  case formats::PckAssetType::AudioData: return "AUDIO_DATA";
+  case formats::PckAssetType::ColourTable: return "COLOUR_TABLE";
+  case formats::PckAssetType::GameRulesHeader: return "GAME_RULES_HEADER";
+  case formats::PckAssetType::SkinData: return "SKIN_DATA";
+  case formats::PckAssetType::Models: return "MODELS";
+  case formats::PckAssetType::Behaviours: return "BEHAVIOURS";
+  case formats::PckAssetType::Materials: return "MATERIALS";
   }
   return "INFO";
 }
 
-std::string asset_type_color(skins::PckAssetType type) {
+std::string asset_type_color(formats::PckAssetType type) {
   switch (type) {
-  case skins::PckAssetType::Skin:
-  case skins::PckAssetType::SkinData:
+  case formats::PckAssetType::Skin:
+  case formats::PckAssetType::SkinData:
     return "#ffff55";
-  case skins::PckAssetType::Cape:
+  case formats::PckAssetType::Cape:
     return "#d966ff";
-  case skins::PckAssetType::Texture:
+  case formats::PckAssetType::Texture:
     return "#55ffff";
-  case skins::PckAssetType::AudioData:
+  case formats::PckAssetType::AudioData:
     return "#55ff55";
-  case skins::PckAssetType::UiData:
+  case formats::PckAssetType::UiData:
     return "#ffaa00";
-  case skins::PckAssetType::Localisation:
+  case formats::PckAssetType::Localisation:
     return "#ff55ff";
-  case skins::PckAssetType::Models:
+  case formats::PckAssetType::Models:
     return "#7799ff";
   default:
     return "#cccccc";
@@ -115,9 +115,9 @@ std::string data_url_png(const std::vector<std::uint8_t> &bytes) {
   return "data:image/png;base64," + *encoded;
 }
 
-bool is_preview_type(skins::PckAssetType type) {
-  return type == skins::PckAssetType::Skin || type == skins::PckAssetType::Cape ||
-         type == skins::PckAssetType::Texture || type == skins::PckAssetType::SkinData;
+bool is_preview_type(formats::PckAssetType type) {
+  return type == formats::PckAssetType::Skin || type == formats::PckAssetType::Cape ||
+         type == formats::PckAssetType::Texture || type == formats::PckAssetType::SkinData;
 }
 
 struct AnimFlagDef {
@@ -201,11 +201,11 @@ void PckEditorView::on_enter() {
   editing_prop_index_.reset();
 }
 
-skins::PckAsset *PckEditorView::selected_asset() {
+formats::PckAsset *PckEditorView::selected_asset() {
   if (!pck_.has_value()) {
     return nullptr;
   }
-  for (skins::PckAsset &asset : pck_->files) {
+  for (formats::PckAsset &asset : pck_->files) {
     if (asset.id == selected_asset_id_) {
       return &asset;
     }
@@ -213,11 +213,11 @@ skins::PckAsset *PckEditorView::selected_asset() {
   return nullptr;
 }
 
-const skins::PckAsset *PckEditorView::selected_asset() const {
+const formats::PckAsset *PckEditorView::selected_asset() const {
   if (!pck_.has_value()) {
     return nullptr;
   }
-  for (const skins::PckAsset &asset : pck_->files) {
+  for (const formats::PckAsset &asset : pck_->files) {
     if (asset.id == selected_asset_id_) {
       return &asset;
     }
@@ -267,7 +267,7 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
     return true;
   }
   case PendingPick::Kind::ReplaceAsset: {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset == nullptr) {
       return true;
     }
@@ -282,7 +282,7 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
     return true;
   }
   case PendingPick::Kind::ExportAsset: {
-    const skins::PckAsset *asset = selected_asset();
+    const formats::PckAsset *asset = selected_asset();
     if (asset == nullptr) {
       return true;
     }
@@ -302,7 +302,7 @@ bool PckEditorView::consume_file_picks(UiServices &services) {
       return true;
     }
     std::filesystem::path root = pick->path;
-    for (const skins::PckAsset &asset : pck_->files) {
+    for (const formats::PckAsset &asset : pck_->files) {
       std::filesystem::path out = root / std::filesystem::path(asset.path).relative_path();
       std::error_code ec;
       std::filesystem::create_directories(out.parent_path(), ec);
@@ -325,7 +325,7 @@ bool PckEditorView::load_pck(const std::filesystem::path &path, UiServices &serv
     notify(services, "pckEditor.failedToRead", "Failed to read file", ToastVariant::Error);
     return true;
   }
-  const std::optional<skins::PckFile> parsed = skins::parse_pck(*bytes);
+  const std::optional<formats::PckFile> parsed = formats::parse_pck(*bytes);
   if (!parsed.has_value()) {
     notify(services, "pckEditor.failedToParse", "Failed to parse PCK", ToastVariant::Error);
     return true;
@@ -342,7 +342,7 @@ bool PckEditorView::save_pck(const std::filesystem::path &path, UiServices &serv
   if (!pck_.has_value()) {
     return true;
   }
-  const std::vector<std::uint8_t> bytes = skins::serialize_pck(*pck_);
+  const std::vector<std::uint8_t> bytes = formats::serialize_pck(*pck_);
   std::ofstream output(path, std::ios::binary);
   if (!output.is_open()) {
     notify(services, "pckEditor.exportFailed", "Export failed", ToastVariant::Error);
@@ -387,7 +387,7 @@ void PckEditorView::replace_asset_dialog() {
 }
 
 void PckEditorView::export_asset_dialog() {
-  const skins::PckAsset *asset = selected_asset();
+  const formats::PckAsset *asset = selected_asset();
   if (asset == nullptr) {
     return;
   }
@@ -506,7 +506,7 @@ Json PckEditorView::data(const UiServices &services) const {
   Json assets = Json::array();
   const std::string needle = lower(search_);
   if (pck_.has_value()) {
-    for (const skins::PckAsset &asset : pck_->files) {
+    for (const formats::PckAsset &asset : pck_->files) {
       if (!needle.empty() && lower(asset.path).find(needle) == std::string::npos) {
         continue;
       }
@@ -532,7 +532,7 @@ Json PckEditorView::data(const UiServices &services) const {
                                  ? text(services, "pckEditor.emptyPck", "No assets yet. Click Add Asset to begin.")
                                  : text(services, "pckEditor.noMatchingAssets", "No matching assets");
 
-  const skins::PckAsset *selected = selected_asset();
+  const formats::PckAsset *selected = selected_asset();
   data["hasSelection"] = selected != nullptr;
   data["noSelection"] = selected == nullptr;
   if (selected != nullptr) {
@@ -544,10 +544,10 @@ Json PckEditorView::data(const UiServices &services) const {
     data["selectedTypeColor"] = asset_type_color(selected->type);
     data["selectedSize"] = format_size(selected->size);
     data["canPreview"] = preview_type;
-    data["previewIsImage"] = valid_png && selected->type == skins::PckAssetType::Texture;
-    data["previewIsSkin"] = valid_png && (selected->type == skins::PckAssetType::Skin ||
-                                          selected->type == skins::PckAssetType::SkinData);
-    data["previewIsCape"] = valid_png && selected->type == skins::PckAssetType::Cape;
+    data["previewIsImage"] = valid_png && selected->type == formats::PckAssetType::Texture;
+    data["previewIsSkin"] = valid_png && (selected->type == formats::PckAssetType::Skin ||
+                                          selected->type == formats::PckAssetType::SkinData);
+    data["previewIsCape"] = valid_png && selected->type == formats::PckAssetType::Cape;
     data["previewUnavailable"] = preview_type && !valid_png;
     data["previewSrc"] = valid_png ? data_url_png(selected->data) : std::string();
     data["propsScrollHeight"] = preview_type ? "118px" : "252px";
@@ -591,7 +591,7 @@ Json PckEditorView::data(const UiServices &services) const {
     Json opt = Json::object();
     const bool is_current = selected != nullptr && static_cast<int>(selected->type) == t;
     opt["value"] = std::to_string(t);
-    opt["label"] = asset_type_name(static_cast<skins::PckAssetType>(t));
+    opt["label"] = asset_type_name(static_cast<formats::PckAssetType>(t));
     opt["action"] = "pck.type.set:" + std::to_string(t);
     opt["rowClass"] = is_current ? "pck-action pck-action-active" : "pck-action";
     type_options.push_back(std::move(opt));
@@ -619,7 +619,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.new") {
-    pck_ = skins::PckFile{};
+    pck_ = formats::PckFile{};
     pck_->version = 3;
     pck_->endianness = "little";
     pck_->xml_support = false;
@@ -684,14 +684,14 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     if (pck_.has_value()) {
       const auto before = pck_->files.size();
       std::string removed_name;
-      for (const skins::PckAsset &a : pck_->files) {
+      for (const formats::PckAsset &a : pck_->files) {
         if (a.id == selected_asset_id_) {
           removed_name = file_name(a.path);
           break;
         }
       }
       pck_->files.erase(std::remove_if(pck_->files.begin(), pck_->files.end(),
-                                       [&](const skins::PckAsset &a) { return a.id == selected_asset_id_; }),
+                                       [&](const formats::PckAsset &a) { return a.id == selected_asset_id_; }),
                         pck_->files.end());
       if (pck_->files.size() != before) {
         selected_asset_id_ = pck_->files.empty() ? std::string() : pck_->files.front().id;
@@ -705,7 +705,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
       return true;
     }
     auto it = std::find_if(pck_->files.begin(), pck_->files.end(),
-                           [&](const skins::PckAsset &a) { return a.id == selected_asset_id_; });
+                           [&](const formats::PckAsset &a) { return a.id == selected_asset_id_; });
     if (it == pck_->files.end()) {
       return true;
     }
@@ -730,7 +730,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.rename.open") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset == nullptr) {
       return true;
     }
@@ -749,7 +749,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.rename.confirm") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset != nullptr && !rename_value_.empty()) {
       asset->path = rename_value_;
       notify(services, "pckEditor.assetRenamed", "Asset Renamed");
@@ -797,7 +797,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.prop.add.confirm") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset != nullptr && !property_key_.empty()) {
       if (editing_prop_index_.has_value()) {
         if (*editing_prop_index_ < asset->properties.size()) {
@@ -829,7 +829,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.prop.remove") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset == nullptr) {
       return true;
     }
@@ -840,7 +840,7 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.prop.edit") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset == nullptr) {
       return true;
     }
@@ -874,9 +874,9 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "pck.type.set") {
-    skins::PckAsset *asset = selected_asset();
+    formats::PckAsset *asset = selected_asset();
     if (asset != nullptr) {
-      asset->type = static_cast<skins::PckAssetType>(std::atoi(argument.c_str()));
+      asset->type = static_cast<formats::PckAssetType>(std::atoi(argument.c_str()));
     }
     change_type_modal_ = false;
     if (services.focus_scope) {
@@ -886,13 +886,13 @@ bool PckEditorView::action(std::string_view name, UiServices &services) {
   }
   if (verb == "pck.add.confirm") {
     if (pck_.has_value() && !pending_add_data_.empty()) {
-      skins::PckAsset asset;
+      formats::PckAsset asset;
       asset.id = std::to_string(next_id_++);
       asset.path = pending_add_name_.empty() ? "new_asset" : pending_add_name_;
-      asset.type = static_cast<skins::PckAssetType>(std::atoi(argument.c_str()));
+      asset.type = static_cast<formats::PckAssetType>(std::atoi(argument.c_str()));
       asset.size = static_cast<std::uint32_t>(pending_add_data_.size());
       asset.data = std::move(pending_add_data_);
-      if (asset.type == skins::PckAssetType::Skin || asset.type == skins::PckAssetType::Cape) {
+      if (asset.type == formats::PckAssetType::Skin || asset.type == formats::PckAssetType::Cape) {
         asset.properties.push_back({"ANIM", "0"});
       }
       selected_asset_id_ = asset.id;
