@@ -239,6 +239,20 @@ private:
   mutable std::string key_;
 };
 
+skins::SkinPreviewCamera *preview_camera(const std::string &kind) {
+  skins::SkinUiState &state = skins::SkinUiState::instance();
+  if (kind == "viewer") {
+    return &state.preview_viewer;
+  }
+  if (kind == "editor") {
+    return &state.preview_editor;
+  }
+  if (kind == "cape") {
+    return &state.preview_cape;
+  }
+  return nullptr;
+}
+
 class ModelElement final : public Element {
 public:
   ModelElement() { set_interactive(true); }
@@ -272,6 +286,12 @@ public:
                                      : std::clamp(model_.rotation_x() + dy * 0.01F,
                                                   -clamp_x_, clamp_x_);
         model_.set_rotation(rotation_y, rotation_x);
+        if (skins::SkinPreviewCamera *camera = preview_camera(kind_)) {
+          camera->yaw = rotation_y;
+          camera->pitch = rotation_x;
+          camera->zoom = model_.camera_z();
+          camera->saved = true;
+        }
         dirty_ = true;
       }
     } else if (!pressed) {
@@ -287,6 +307,12 @@ public:
     const float z = std::clamp(model_.camera_z() - delta * 5.0F, 40.0F, 120.0F);
     if (z != model_.camera_z()) {
       model_.set_camera_z(z);
+      if (skins::SkinPreviewCamera *camera = preview_camera(kind_)) {
+        camera->yaw = model_.rotation_y();
+        camera->pitch = model_.rotation_x();
+        camera->zoom = z;
+        camera->saved = true;
+      }
       dirty_ = true;
     }
   }
@@ -328,6 +354,16 @@ public:
         model_.load(source, slim, cape, sdl->public_root(),
                     skins::ModelStyle::Viewer, false);
       }
+      if (skins::SkinPreviewCamera *camera = preview_camera(kind_)) {
+        if (camera->saved) {
+          model_.set_rotation(camera->yaw, camera->pitch);
+          model_.set_camera_z(camera->zoom);
+        } else {
+          camera->yaw = model_.rotation_y();
+          camera->pitch = model_.rotation_x();
+          camera->zoom = model_.camera_z();
+        }
+      }
       dirty_ = true;
     }
     if (kind_ == "editor") {
@@ -336,6 +372,16 @@ public:
         serial_ = state.canvas_serial;
         model_.load_from_images(state.canvas, std::nullopt, slim_,
                                 skins::ModelStyle::Editor, false);
+        if (skins::SkinPreviewCamera *camera = preview_camera(kind_)) {
+          if (camera->saved) {
+            model_.set_rotation(camera->yaw, camera->pitch);
+            model_.set_camera_z(camera->zoom);
+          } else {
+            camera->yaw = model_.rotation_y();
+            camera->pitch = model_.rotation_x();
+            camera->zoom = model_.camera_z();
+          }
+        }
         dirty_ = true;
       }
     }

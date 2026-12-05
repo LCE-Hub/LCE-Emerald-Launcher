@@ -14,6 +14,12 @@ struct PendingSkin {
   std::string url;
   std::string name;
 };
+struct SkinPreviewCamera {
+  float yaw = 0.0F;
+  float pitch = 0.0F;
+  float zoom = 68.0F;
+  bool saved = false;
+};
 
 class SkinUiState {
 public:
@@ -65,5 +71,8 @@ public:
                      const std::filesystem::path &public_root);
 
   bool sync_needed = false;
+  SkinPreviewCamera preview_viewer{0.3F, 0.0F, 68.0F, false};
+  SkinPreviewCamera preview_editor{-0.35F, 0.0F, 68.0F, false};
+  SkinPreviewCamera preview_cape{-0.35F, 0.0F, 30.0F, false};
 };
 } // namespace emerald::skins
