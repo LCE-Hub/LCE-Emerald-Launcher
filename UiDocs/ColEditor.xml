@@ -182,7 +182,7 @@
       </column>
       <column if="{{hasCol}}" width="1216px" gap="8">
         <row class="col-tabs">
-          <row width="3px" />
+          <row width="5px" />
           <button class="col-tab {{colorsTabClass}}" onclick="col.tab:colors">
             <label text="{{colorsTabLabel}}" align="center" text-align="center" />
           </button>

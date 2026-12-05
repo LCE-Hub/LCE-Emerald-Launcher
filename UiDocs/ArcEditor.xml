@@ -344,7 +344,7 @@
       </column>
       <column if="{{hasArc}}" width="1216px" gap="8">
         <row class="arc-tabs">
-          <row width="3px" />
+          <row width="5px" />
           <button class="arc-tab {{archiveTabClass}}" onclick="arc.tab:archive">
             <label text="{{archiveTabLabel}}" align="center" text-align="center" />
           </button>

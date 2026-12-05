@@ -280,7 +280,7 @@
       </column>
       <column if="{{hasGrf}}" width="1216px" gap="8">
         <row class="grf-tabs">
-          <row width="3px" />
+          <row width="5px" />
           <button class="grf-tab {{rulesTabClass}}" onclick="grf.tab:rules">
             <label text="{{rulesTabLabel}}" align="center" text-align="center" />
           </button>
