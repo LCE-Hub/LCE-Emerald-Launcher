@@ -1,4 +1,5 @@
 #include "Ui/Views/DevToolsView.hpp"
+#include <SDL3/SDL_misc.h>
 namespace emerald::ui {
 namespace {
 std::string text(const UiServices &services, const std::string &key,
@@ -22,7 +23,7 @@ Json DevToolsView::data(const UiServices &services) const {
     Json tool = Json::object();
     tool["id"] = def.first;
     tool["name"] = text(services, "devtools.tools." + def.first, def.first);
-    tool["action"] = "devtools.open:" + def.second;
+    tool["action"] = def.first == "guides" ? "devtools.guides" : "devtools.open:" + def.second; //neo: no other "devtool" would open a link lol
     tool["icon"] = "/images/tools/" + def.first + ".png";
     tool["rowClass"] = "dt-row dt-row-ready";
     tool["iconClass"] = "dt-icon";
@@ -44,6 +45,10 @@ bool DevToolsView::action(std::string_view name, UiServices &services) {
     if (services.navigate) {
       services.navigate("home");
     }
+    return true;
+  }
+  if (verb == "devtools.guides") {
+    SDL_OpenURL("https://github.com/LCE-Hub/Guides"); //neo: i <3 hardcoding
     return true;
   }
   if (verb == "devtools.open") {
