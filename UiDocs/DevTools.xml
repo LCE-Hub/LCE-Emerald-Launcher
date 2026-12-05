@@ -1,0 +1,89 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .dt-title {
+      font-size: 26px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .optionbg {
+      border-image: url(/images/FJ_Panel9Grid.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .dt-recess {
+      border-image: url(/images/FJ_PanelRecess.png) 12px fill / 12px;
+      border-width: 12px;
+    }
+    .dt-row {
+      width: 100%;
+      padding: 0;
+      gap: 12px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+      color: #ffffff;
+    }
+    .dt-row-ready:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .dt-icon {
+      width: 48px;
+      height: 48px;
+    }
+    .dt-name {
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .dt-row:hover .dt-name {
+      color: #ffff55;
+    }
+    .dt-back {
+      width: 288px;
+      height: 56px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Layout_Button_Bmp.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .dt-back:hover {
+      border-image: url(/images/Layout_Button_Over.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+  </style>
+  <template name="DevToolRow">
+    <row class="{{rowClass}}" onclick="{{action}}" align="stretch" gap="12px">
+      <image class="{{iconClass}}" src="{{icon}}" fit="contain" align="center" />
+      <column flex="1" justify="center" align="center">
+        <label class="{{nameClass}}" text="{{name}}" />
+      </column>
+    </row>
+  </template>
+  <view id="devtools">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" justify="center">
+      <column width="1024px" align="center" gap="12">
+        <label class="dt-title" text="{{title}}" align="center" text-align="center" />
+        <column class="optionbg" padding="6" width="1024px" height="460px" align="center">
+          <scroll class="dt-recess" width="100%" height="100%" hcap="true" hide-partial="true">
+            <column gap="4" width="97.9%" foreach="{{tools}}" as="tool">
+              <use
+                                template="DevToolRow"
+                                action="{{tool.action}}"
+                                icon="{{tool.icon}}"
+                                name="{{tool.name}}"
+                                rowClass="{{tool.rowClass}}"
+                                iconClass="{{tool.iconClass}}"
+                                nameClass="{{tool.nameClass}}"
+                            />
+            </column>
+          </scroll>
+        </column>
+        <button class="dt-back" align="center" onclick="devtools.back">
+          <label text="{{t:common.back}}" />
+        </button>
+      </column>
+    </column>
+  </view>
+</ui>
