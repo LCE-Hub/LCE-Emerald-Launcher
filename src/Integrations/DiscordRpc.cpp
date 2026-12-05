@@ -107,6 +107,12 @@ std::string view_details(const std::string &view) {
   if (view == "col-editor") {
       return "Editing a COL file";
   }
+  if (view == "arc-editor") {
+      return "Editing an ARC file";
+  }
+  if (view == "loc-editor") {
+      return "Editing a LOC file";
+  }
   return "In Menus";
 }
 } // namespace

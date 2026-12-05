@@ -307,7 +307,16 @@
     "staticEntry": "Static entry - Index: {{index}}",
     "stringValue": "String Value",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "failedToSave": "Failed to save LOC",
+    "newLoc": "New LOC",
+    "newLocCreated": "New LOC Created",
+    "noMatchingStrings": "No matching strings",
+    "noStrings": "No strings yet. Click Add String to begin.",
+    "selectLanguage": "Select language",
+    "unsaved": "Unsaved LOC",
+    "version": "Version:",
+    "strings": "strings"
   },
   "grfEditor": {
     "title": "GRF Editor",
@@ -655,7 +664,20 @@
     "stringKey": "String Key",
     "staticEntry": "Static entry - Index: {{index}}",
     "stringValue": "String Value",
-    "save": "Save"
+    "save": "Save",
+    "archiveCount": "Archive ({{count}})",
+    "filter": "Filter:",
+    "languagesCount": "Languages ({{count}})",
+    "newArc": "New ARC",
+    "newArcCreated": "New ARC Created",
+    "noEntries": "No entries yet. Click Add Entry to begin.",
+    "noMatchingEntries": "No matching entries",
+    "noMatchingStrings": "No matching strings",
+    "noStrings": "No strings yet. Click Add String to begin.",
+    "saveAs": "Save As",
+    "selectLanguage": "Select language",
+    "unsaved": "Unsaved ARC",
+    "strings": "strings"
   },
   "credits": {
     "backToMenu": "Back to Menu"

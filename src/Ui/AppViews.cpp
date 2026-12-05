@@ -1,11 +1,13 @@
 #include "Ui/AppViews.hpp"
 #include "Ui/View.hpp"
+#include "Ui/Views/ArcEditorView.hpp"
 #include "Ui/Views/ColEditorView.hpp"
 #include "Ui/Views/CreditsView.hpp"
 #include "Ui/Views/DevToolsView.hpp"
 #include "Ui/Views/GoldMapperView.hpp"
 #include "Ui/Views/HomeView.hpp"
 #include "Ui/Views/LceOnlineView.hpp"
+#include "Ui/Views/LocEditorView.hpp"
 #include "Ui/Views/OverlayView.hpp"
 #include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/ScreenshotsView.hpp"
@@ -18,7 +20,8 @@
 namespace emerald::ui {
 void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
                     WorkshopView **workshop_view, PckEditorView **pck_editor_view,
-                    ColEditorView **col_editor_view) {
+                    ColEditorView **col_editor_view, ArcEditorView **arc_editor_view,
+                    LocEditorView **loc_editor_view) {
   ui.register_screen(std::make_unique<HomeView>());
   ui.register_screen(std::make_unique<SettingsView>());
   ui.register_screen(std::make_unique<SetupView>());
@@ -49,6 +52,16 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
     *col_editor_view = col_editor.get();
   }
   ui.register_screen(std::move(col_editor));
+  auto arc_editor = std::make_unique<ArcEditorView>();
+  if (arc_editor_view != nullptr) {
+    *arc_editor_view = arc_editor.get();
+  }
+  ui.register_screen(std::move(arc_editor));
+  auto loc_editor = std::make_unique<LocEditorView>();
+  if (loc_editor_view != nullptr) {
+    *loc_editor_view = loc_editor.get();
+  }
+  ui.register_screen(std::move(loc_editor));
   ui.register_screen(std::make_unique<OverlayView>());
 }
 } // namespace emerald::ui

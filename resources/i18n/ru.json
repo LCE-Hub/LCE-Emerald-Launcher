@@ -307,7 +307,16 @@
     "staticEntry": "Статическая запись — Индекс: {{index}}",
     "stringValue": "Значение строки",
     "cancel": "Отмена",
-    "save": "Сохранить"
+    "save": "Сохранить",
+    "failedToSave": "Не удалось сохранить LOC",
+    "newLoc": "Новый LOC",
+    "newLocCreated": "Новый LOC создан",
+    "noMatchingStrings": "Нет подходящих строк",
+    "noStrings": "Строк нет. Нажмите «Добавить строку», чтобы начать.",
+    "selectLanguage": "Выберите язык",
+    "unsaved": "LOC не сохранён",
+    "version": "Версия:",
+    "strings": "строк"
   },
   "grfEditor": {
     "title": "Редактор GRF",
@@ -655,7 +664,20 @@
     "stringKey": "Ключ строки",
     "staticEntry": "Статическая запись — Индекс: {{index}}",
     "stringValue": "Значение строки",
-    "save": "Сохранить"
+    "save": "Сохранить",
+    "archiveCount": "Архив ({{count}})",
+    "filter": "Фильтр:",
+    "languagesCount": "Языки ({{count}})",
+    "newArc": "Новый ARC",
+    "newArcCreated": "Новый ARC создан",
+    "noEntries": "Записей нет. Нажмите «Добавить запись», чтобы начать.",
+    "noMatchingEntries": "Нет подходящих записей",
+    "noMatchingStrings": "Нет подходящих строк",
+    "noStrings": "Строк нет. Нажмите «Добавить строку», чтобы начать.",
+    "saveAs": "Сохранить как",
+    "selectLanguage": "Выберите язык",
+    "unsaved": "ARC не сохранён",
+    "strings": "строк"
   },
   "credits": {
     "backToMenu": "Назад в меню"

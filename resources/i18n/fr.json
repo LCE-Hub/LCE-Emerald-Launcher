@@ -307,7 +307,16 @@
     "staticEntry": "Entrée statique - Indèxe: {{index}}",
     "stringValue": "Valeur ficelle",
     "cancel": "Annuler",
-    "save": "Sauver"
+    "save": "Sauver",
+    "failedToSave": "Échec de l'enregistrement du LOC",
+    "newLoc": "Nouveau LOC",
+    "newLocCreated": "Nouveau LOC créé",
+    "noMatchingStrings": "Aucune chaîne correspondante",
+    "noStrings": "Aucune chaîne. Cliquez sur Ajouter une chaîne pour commencer.",
+    "selectLanguage": "Sélectionner la langue",
+    "unsaved": "LOC non enregistré",
+    "version": "Version :",
+    "strings": "chaînes"
   },
   "grfEditor": {
     "title": "Editeur GRF",
@@ -655,7 +664,20 @@
     "stringKey": "Touche ficelle",
     "staticEntry": "Entrée statique - Indèxe: {{index}}",
     "stringValue": "Valeur ficelle",
-    "save": "Sauver"
+    "save": "Sauver",
+    "archiveCount": "Archive ({{count}})",
+    "filter": "Filtre :",
+    "languagesCount": "Langues ({{count}})",
+    "newArc": "Nouvel ARC",
+    "newArcCreated": "Nouvel ARC créé",
+    "noEntries": "Aucune entrée. Cliquez sur Ajouter une entrée pour commencer.",
+    "noMatchingEntries": "Aucune entrée correspondante",
+    "noMatchingStrings": "Aucune chaîne correspondante",
+    "noStrings": "Aucune chaîne. Cliquez sur Ajouter une chaîne pour commencer.",
+    "saveAs": "Enregistrer sous",
+    "selectLanguage": "Sélectionner la langue",
+    "unsaved": "ARC non enregistré",
+    "strings": "chaînes"
   },
   "credits": {
     "backToMenu": "Retour au menu"

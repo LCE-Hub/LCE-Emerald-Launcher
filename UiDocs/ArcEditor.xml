@@ -1,0 +1,557 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .arc-title {
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .arc-file-badge {
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #ffff55;
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #444444;
+      border-width: 1px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .arc-panel {
+      border-image: url(/images/FJ_Panel9Grid.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .arc-recess {
+      border-image: url(/images/FJ_PanelRecess.png) 12px fill / 12px;
+      border-width: 12px;
+    }
+    .arc-toolbar-btn {
+      height: 40px;
+      padding: 14px;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-toolbar-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-toolbar-btn-disabled {
+      opacity: 0.5;
+      color: #808080;
+    }
+    .arc-toolbar-btn-disabled:hover {
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      color: #808080;
+    }
+    .arc-clear-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-clear-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-tabs {
+      width: 100%;
+      height: 54px;
+      gap: 0px;
+      padding: 0px 1px;
+      margin-bottom: -8px;
+    }
+    .arc-tab {
+      width: 300px;
+      height: 64px;
+      align: center;
+      text-align: center;
+      font-size: 20px;
+      color: #333333;
+      border-image: url(/images/LargeTabOff.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .arc-tab-active {
+      border-image: url(/images/LargeTab.png) 32px fill / 20px;
+    }
+    .arc-detail-label {
+      font-size: 12px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-transform: uppercase;
+    }
+    .arc-detail-value {
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .arc-row {
+      width: 100%;
+      padding: 4px 8px;
+      gap: 8px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .arc-row-active {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .arc-row-icon {
+      width: 22px;
+      height: 22px;
+    }
+    .arc-row-name {
+      width: 380px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-row:hover .arc-row-name {
+      color: #ffff55;
+    }
+    .arc-row-name-active {
+      color: #ffff55;
+    }
+    .arc-row-meta {
+      width: 380px;
+      font-size: 11px;
+      color: #a0a0a0;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-row-badge {
+      width: 52px;
+      font-size: 10px;
+      color: #55ffff;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: end;
+    }
+    .arc-row-size {
+      width: 64px;
+      font-size: 11px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: end;
+    }
+    .arc-selected-name {
+      width: 380px;
+      font-size: 18px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-selected-path {
+      width: 380px;
+      font-size: 11px;
+      color: #a0a0a0;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-stat {
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border-color: #3f3f3f;
+      border-width: 1px;
+    }
+    .arc-action {
+      width: 100%;
+      height: 36px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-action:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-action-active {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-action-danger {
+      color: #ff8080;
+    }
+    .arc-action-danger:hover {
+      color: #ff5555;
+    }
+    .arc-compress-btn {
+      width: 100%;
+      height: 38px;
+      font-size: 14px;
+      color: #dddddd;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-compress-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-compress-btn-on {
+      color: #55ffff;
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .arc-small-btn {
+      height: 28px;
+      padding: 8px;
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-small-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 4px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-icon-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .arc-delete-icon {
+      width: 18px;
+      height: 18px;
+    }
+    .arc-empty-icon {
+      width: 72px;
+      height: 72px;
+      opacity: 0.4;
+    }
+    .arc-empty-text {
+      font-size: 18px;
+      color: #cccccc;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .arc-empty-sub {
+      font-size: 14px;
+      color: #999999;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .arc-back {
+      width: 288px;
+      height: 48px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Layout_Button_Bmp.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-back:hover {
+      border-image: url(/images/Layout_Button_Over.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .arc-modal-input {
+      width: 460px;
+      font-size: 16px;
+    }
+    .arc-modal-label {
+      font-size: 14px;
+      color: #333333;
+      text-align: center;
+    }
+    .arc-loc-row {
+      width: 100%;
+      padding: 4px 10px;
+      gap: 10px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .arc-loc-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .arc-loc-key {
+      width: 260px;
+      font-size: 14px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-loc-value {
+      flex: 1;
+      font-size: 14px;
+      color: #dddddd;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .arc-loc-row:hover .arc-loc-value {
+      color: #ffffff;
+    }
+    .arc-count {
+      font-size: 13px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+  </style>
+  <view id="arc-editor">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" padding="24 32 56 32" gap="8">
+      <row width="1216px" height="44px" align="center" gap="8">
+        <label class="arc-title" text="{{title}}" align="center" />
+        <label if="{{hasArc}}" class="arc-file-badge" text="{{openedName}}" align="center" />
+        <column flex="1" />
+        <button class="arc-toolbar-btn" onclick="arc.open" align="center">
+          <label text="{{openLabel}}" />
+        </button>
+        <button class="arc-toolbar-btn" onclick="arc.new" align="center">
+          <label text="{{newLabel}}" />
+        </button>
+        <button class="{{exportAllClass}}" onclick="arc.exportAll" align="center">
+          <label text="{{exportAllLabel}}" />
+        </button>
+        <button class="{{saveClass}}" onclick="arc.save" align="center">
+          <label text="{{saveLabel}}" />
+        </button>
+        <button if="{{hasArc}}" class="arc-toolbar-btn" onclick="arc.saveas" align="center">
+          <label text="{{saveAsLabel}}" />
+        </button>
+      </row>
+      <column if="{{noArc}}" class="arc-panel" width="1216px" height="518px" padding="12" align="center" justify="center">
+        <column class="arc-recess" width="100%" height="500px" align="center" justify="center" gap="16">
+          <image class="arc-empty-icon" src="/images/tools/arc.png" fit="contain" align="center" />
+          <label class="arc-empty-text" text="{{openToBegin}}" align="center" text-align="center" />
+          <row gap="12" align="center" justify="center">
+            <button class="arc-toolbar-btn" onclick="arc.open" align="center">
+              <label text="{{openLabel}}" />
+            </button>
+            <button class="arc-toolbar-btn" onclick="arc.new" align="center">
+              <label text="{{newLabel}}" />
+            </button>
+          </row>
+        </column>
+      </column>
+      <column if="{{hasArc}}" width="1216px" gap="8">
+        <row class="arc-tabs">
+          <row width="3px" />
+          <button class="arc-tab {{archiveTabClass}}" onclick="arc.tab:archive">
+            <label text="{{archiveTabLabel}}" align="center" text-align="center" />
+          </button>
+          <button class="arc-tab {{languagesTabClass}}" onclick="arc.tab:loc">
+            <label text="{{languagesTabLabel}}" align="center" text-align="center" />
+          </button>
+          <column flex="1" />
+        </row>
+        <column if="{{activeArchive}}" class="arc-panel" width="1216px" height="500px" padding="8" gap="8">
+          <row width="100%" height="40px" gap="8" align="center">
+            <label class="arc-detail-label" text="{{searchHint}}" align="center" />
+            <textinput id="arc-search" flex="1" value="{{search}}" onsubmit="arc.search" align="center" />
+            <button if="{{hasSearch}}" class="arc-clear-btn" onclick="arc.search.clear" align="center">
+              <label text="X" />
+            </button>
+            <button class="arc-toolbar-btn" onclick="arc.add" align="center">
+              <label text="{{addEntryLabel}}" />
+            </button>
+          </row>
+          <row width="100%" height="410px" gap="12">
+            <scroll class="arc-recess" width="700px" height="400px" hcap="true" hide-partial="true">
+              <column width="100%" gap="4" padding="4">
+                <column if="{{noEntries}}" width="100%" height="320px" align="center" justify="center">
+                  <label class="arc-empty-sub" text="{{emptyEntriesLabel}}" align="center" text-align="center" />
+                </column>
+                <row foreach="{{entries}}" as="entry" class="{{entry.rowClass}}" onclick="{{entry.action}}" align="center">
+                  <image class="arc-row-icon" src="/images/tools/arc.png" fit="contain" align="center" />
+                  <column flex="1" gap="2" align="center">
+                    <label class="{{entry.nameClass}}" text="{{entry.name}}" />
+                    <label class="arc-row-meta" text="{{entry.path}}" />
+                  </column>
+                  <label if="{{entry.badgeVisible}}" class="arc-row-badge" text="{{entry.badgeLabel}}" align="center" />
+                  <label class="arc-row-size" text="{{entry.size}}" align="center" />
+                </row>
+              </column>
+            </scroll>
+            <column class="arc-recess" width="468px" height="400px" padding="10px" gap="10">
+              <column if="{{noSelection}}" width="100%" height="100%" align="center" justify="center" gap="10">
+                <image class="arc-empty-icon" src="/images/tools/arc.png" fit="contain" align="center" />
+                <label class="arc-empty-sub" text="{{selectEntryLabel}}" align="center" text-align="center" />
+              </column>
+              <column if="{{hasSelection}}" width="100%" height="100%" gap="10">
+                <column width="100%" gap="2" align="center">
+                  <label class="arc-selected-name" text="{{selectedName}}" />
+                  <label class="arc-selected-path" text="{{selectedPath}}" />
+                </column>
+                <row width="100%" height="60px" gap="8">
+                  <column class="arc-stat" flex="1" gap="2">
+                    <label class="arc-detail-label" text="{{sizeLabel}}" />
+                    <label class="arc-detail-value" text="{{selectedSize}}" />
+                  </column>
+                  <column class="arc-stat" flex="1" gap="2">
+                    <label class="arc-detail-label" text="{{formatLabel}}" />
+                    <label class="arc-detail-value" text="{{selectedFormat}}" />
+                  </column>
+                </row>
+                <button class="{{compressClass}}" onclick="arc.toggle.compressed" align="center">
+                  <label text="{{compressedLabel}}" />
+                </button>
+                <column flex="1" />
+                <button class="arc-action" onclick="arc.export" align="center">
+                  <label text="{{exportFileLabel}}" />
+                </button>
+                <button class="arc-action" onclick="arc.replace" align="center">
+                  <label text="{{replaceDataLabel}}" />
+                </button>
+                <button class="arc-action" onclick="arc.rename.open" align="center">
+                  <label text="{{renamePathLabel}}" />
+                </button>
+                <button class="arc-action arc-action-danger" onclick="arc.delete" align="center">
+                  <label text="{{deleteEntryLabel}}" />
+                </button>
+              </column>
+            </column>
+          </row>
+        </column>
+        <column if="{{activeLoc}}" class="arc-panel" width="1216px" height="500px" padding="10" gap="8">
+          <row width="100%" height="40px" gap="8" align="center">
+            <label class="arc-detail-label" text="{{selectLanguageLabel}}" align="center" />
+            <button class="arc-toolbar-btn" onclick="arc.loc.lang.open" align="center">
+              <label text="{{languageLabel}}" />
+            </button>
+            <label class="arc-count" text="{{stringsCountLabel}}" align="center" />
+            <column flex="1" />
+            <textinput id="arc-loc-search" width="320px" value="{{locSearch}}" onsubmit="arc.loc.search" align="center" />
+            <button if="{{hasLocSearch}}" class="arc-clear-btn" onclick="arc.loc.search.clear" align="center">
+              <label text="X" />
+            </button>
+            <button class="{{addStringClass}}" onclick="arc.loc.add" align="center">
+              <label text="{{addStringLabel}}" />
+            </button>
+            <button class="{{writeToArcClass}}" onclick="arc.loc.write" align="center">
+              <label text="{{writeToArcLabel}}" />
+            </button>
+          </row>
+          <column if="{{noLoc}}" class="arc-recess" width="100%" height="400px" align="center" justify="center" gap="14">
+            <image class="arc-empty-icon" src="/images/tools/loc.png" fit="contain" align="center" />
+            <label class="arc-empty-text" text="{{noLocFoundLabel}}" align="center" text-align="center" />
+            <button class="arc-toolbar-btn" onclick="arc.loc.create" align="center">
+              <label text="{{createLocLabel}}" />
+            </button>
+          </column>
+          <column if="{{hasLoc}}" width="100%" height="420px" gap="6">
+            <scroll class="arc-recess" width="100%" height="400px" hcap="true" hide-partial="true">
+              <column width="100%" gap="4" padding="4">
+                <column if="{{noStrings}}" width="100%" height="290px" align="center" justify="center">
+                  <image class="arc-empty-icon" src="/images/tools/loc.png" fit="contain" align="center" />
+                  <label class="arc-empty-sub" text="{{emptyStringsLabel}}" align="center" text-align="center" />
+                </column>
+                <row foreach="{{strings}}" as="str" class="arc-loc-row" align="center">
+                  <label class="arc-loc-key" text="{{str.key}}" />
+                  <label class="arc-loc-value" text="{{str.value}}" />
+                  <row width="110px" gap="6" align="center" justify="end">
+                    <button class="arc-small-btn" onclick="{{str.editAction}}" align="center">
+                      <label text="{{str.editLabel}}" />
+                    </button>
+                    <button class="arc-icon-btn" onclick="{{str.deleteAction}}" align="center">
+                      <image class="arc-delete-icon" src="/images/Trash_Bin_Icon.png" fit="contain" />
+                    </button>
+                  </row>
+                </row>
+              </column>
+            </scroll>
+          </column>
+        </column>
+      </column>
+      <modal
+                id="arc-rename-modal"
+                open="{{renameModal}}"
+                width="520px"
+                padding="12px"
+                title="{{renameTitle}}"
+                confirm="arc.rename.confirm"
+                cancel="arc.rename.cancel"
+                confirm-label="{{renameActionLabel}}"
+                cancel-label="{{cancelLabel}}"
+            >
+        <column width="460px" gap="8" align="center">
+          <textinput
+                        id="arc-rename-input"
+                        class="arc-modal-input"
+                        value="{{renameValue}}"
+                        onsubmit="arc.rename.value"
+                        label="{{newArchivePathLabel}}"
+                        align="center"
+                    />
+          <row width="460px" height="40px" gap="8" align="center">
+            <label class="arc-modal-label" text="{{markAsCompressedLabel}}" align="center" />
+            <column flex="1" />
+            <button class="arc-small-btn" onclick="arc.rename.compressed" align="center">
+              <label text="{{renameCompressedLabel}}" />
+            </button>
+          </row>
+        </column>
+      </modal>
+      <modal
+                id="arc-language-modal"
+                open="{{languageModal}}"
+                width="520px"
+                padding="12px"
+                title="{{selectLanguageLabel}}"
+                cancel="arc.loc.lang.cancel"
+                cancel-label="{{cancelLabel}}"
+            >
+        <scroll width="460px" height="320px" hcap="true" hide-partial="true">
+          <column width="100%" gap="4">
+            <button foreach="{{languageOptions}}" as="opt" class="{{opt.rowClass}}" width="100%" onclick="{{opt.action}}">
+              <label text="{{opt.label}}" />
+            </button>
+          </column>
+        </scroll>
+      </modal>
+      <modal
+                id="arc-string-modal"
+                open="{{stringModal}}"
+                width="640px"
+                padding="12px"
+                title="{{stringModalTitle}}"
+                confirm="arc.loc.string.confirm"
+                cancel="arc.loc.string.cancel"
+                confirm-label="{{stringConfirmLabel}}"
+                cancel-label="{{cancelLabel}}"
+            >
+        <column width="580px" gap="8" align="center">
+          <textinput
+                        if="{{stringIsKeyed}}"
+                        id="arc-string-key"
+                        class="arc-modal-input"
+                        value="{{stringKey}}"
+                        onsubmit="arc.loc.key"
+                        label="{{stringKeyLabel}}"
+                        width="100%"
+                        align="center"
+                    />
+          <label if="{{stringIsStatic}}" class="arc-modal-label" text="{{stringStaticLabel}}" align="center" />
+          <textinput
+                        id="arc-string-value"
+                        class="arc-modal-input"
+                        value="{{stringValue}}"
+                        onsubmit="arc.loc.value"
+                        label="{{stringValueLabel}}"
+                        multiline="true"
+                        width="100%"
+                        align="center"
+                    />
+        </column>
+      </modal>
+    </column>
+  </view>
+</ui>
