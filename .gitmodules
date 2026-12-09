@@ -16,3 +16,6 @@
 [submodule "src/Formats"]
 	path = src/Formats
 	url = https://github.com/LCE-Hub/libemeraldformats
+[submodule "third_party/leveldb"]
+	path = third_party/leveldb
+	url = https://github.com/google/leveldb.git

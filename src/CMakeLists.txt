@@ -70,6 +70,10 @@ set(EMERALD_CORE_SOURCES
 )
 
 if(WIN32)
+    set(LEVELDB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(LEVELDB_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
+    set(LEVELDB_INSTALL OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${CMAKE_SOURCE_DIR}/third_party/leveldb" "${CMAKE_BINARY_DIR}/third_party/leveldb" EXCLUDE_FROM_ALL)
     list(APPEND EMERALD_CORE_SOURCES Migration/LeveldbStorage.cpp)
 else()
     list(APPEND EMERALD_CORE_SOURCES Migration/WebkitStorage.cpp)
@@ -87,7 +91,9 @@ target_link_libraries(emerald_core
         lazuli
 )
 
-if(NOT WIN32)
+if(WIN32)
+    target_link_libraries(emerald_core PRIVATE leveldb)
+else()
     target_link_libraries(emerald_core PRIVATE SQLite::SQLite3)
 endif()
 target_link_libraries(emerald_core

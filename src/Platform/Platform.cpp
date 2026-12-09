@@ -8,6 +8,7 @@
 #include <vector>
 #if defined(_WIN32)
 #include <windows.h>
+#include <shellapi.h>
 #else
 #include <csignal>
 #include <sys/types.h>
@@ -97,11 +98,23 @@ std::string unix_path_to_wine_z_path(const std::filesystem::path &path) {
 }
 
 #if defined(_WIN32)
-void kill_process_tree_matching(std::string_view) {}
-void kill_process_tree(const std::filesystem::path &) {}
+void kill_process_tree_matching(std::string_view command_marker) {
+  if (command_marker.empty()) {
+    return;
+  }
+  const std::string name = std::filesystem::path(std::string(command_marker)).filename().string();
+  if (name.empty()) {
+    return;
+  }
+  const std::string command = "taskkill /F /T /IM \"" + name + "\" >nul 2>nul"; //neo: i told voxelia
+  std::system(command.c_str());
+}
+void kill_process_tree(const std::filesystem::path &) {
+  kill_process_tree_matching("Minecraft.Client.exe");
+}
 bool open_path(const std::filesystem::path &path) {
-  const std::string text = path.string();
-  const HINSTANCE result = ShellExecuteA(nullptr, "open", text.c_str(), nullptr,
+  const std::wstring text = path.wstring();
+  const HINSTANCE result = ShellExecuteW(nullptr, L"open", text.c_str(), nullptr,
                                          nullptr, SW_SHOWNORMAL);
   return reinterpret_cast<std::intptr_t>(result) > 32;
 }

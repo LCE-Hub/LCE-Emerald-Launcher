@@ -20,30 +20,44 @@ extern char **environ;
 namespace emerald::platform {
 #if defined(_WIN32)
 namespace {
-std::string quote_argument(const std::string &argument) {
-  if (!argument.empty() &&
-      argument.find_first_of(" \t\"") == std::string::npos) {
+std::wstring to_wide(const std::string &value) {
+  if (value.empty()) {
+    return {};
+  }
+  const int size = MultiByteToWideChar(CP_UTF8, 0, value.c_str(),
+                                       static_cast<int>(value.size()), nullptr, 0);
+  if (size <= 0) {
+    return std::wstring(value.begin(), value.end());
+  }
+  std::wstring result(static_cast<std::size_t>(size), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, value.c_str(), static_cast<int>(value.size()),
+                      result.data(), size);
+  return result;
+}
+
+std::wstring quote_argument(const std::wstring &argument) {
+  if (!argument.empty() && argument.find_first_of(L" \t\"") == std::wstring::npos) {
     return argument;
   }
-  std::string result = "\"";
+  std::wstring result = L"\"";
   std::size_t backslashes = 0;
-  for (const char character : argument) {
-    if (character == '\\') {
+  for (const wchar_t character : argument) {
+    if (character == L'\\') {
       ++backslashes;
       continue;
     }
-    if (character == '"') {
-      result.append(backslashes * 2 + 1, '\\');
-      result += '"';
+    if (character == L'"') {
+      result.append(backslashes * 2 + 1, L'\\');
+      result += L'"';
       backslashes = 0;
       continue;
     }
-    result.append(backslashes, '\\');
+    result.append(backslashes, L'\\');
     backslashes = 0;
     result += character;
   }
-  result.append(backslashes * 2, '\\');
-  result += '"';
+  result.append(backslashes * 2, L'\\');
+  result += L'"';
   return result;
 }
 } // namespace
@@ -392,71 +406,66 @@ bool Process::spawn(const ProcessSpec &spec, std::string &error) {
     return false;
   }
   SetHandleInformation(read_pipe, HANDLE_FLAG_INHERIT, 0);
-  std::string command_line = quote_argument(spec.program);
+  std::wstring command_line = quote_argument(to_wide(spec.program));
   for (const std::string &argument : spec.arguments) {
-    command_line += ' ';
-    command_line += quote_argument(argument);
+    command_line += L' ';
+    command_line += quote_argument(to_wide(argument));
   }
 
-  std::vector<char> environment_block;
+  std::vector<wchar_t> environment_block;
   const bool has_environment =
       !spec.environment.empty() || !spec.remove_environment.empty();
   if (has_environment) {
-    const std::set<std::string> removed(spec.remove_environment.begin(),
-                                        spec.remove_environment.end());
-    std::map<std::string, std::string> variables;
-    LPCH current = GetEnvironmentStringsA();
+    std::map<std::wstring, std::wstring> environment;
+    LPWCH current = GetEnvironmentStringsW();
     if (current != nullptr) {
-      for (LPCH entry = current; *entry != '\0';) {
-        const std::string text(entry);
-        entry += text.size() + 1;
-        const std::size_t equal = text.find('=');
-        if (equal == std::string::npos || equal == 0) {
+      for (const wchar_t *entry = current; *entry != L'\0';
+           entry += std::wcslen(entry) + 1) {
+        const std::wstring text(entry);
+        const std::size_t separator = text.find(L'=');
+        if (separator == std::wstring::npos || separator == 0) {
           continue;
         }
-        const std::string key = text.substr(0, equal);
-        if (removed.count(key) != 0) {
-          continue;
-        }
-        variables[key] = text.substr(equal + 1);
+        environment[text.substr(0, separator)] = text.substr(separator + 1);
       }
-      FreeEnvironmentStringsA(current);
+      FreeEnvironmentStringsW(current);
     }
-    for (const auto &[key, value] : spec.environment) {
-      variables[key] = value;
+    for (const std::string &name : spec.remove_environment) {
+      environment.erase(to_wide(name));
     }
-    for (const auto &[key, value] : variables) {
-      const std::string text = key + "=" + value;
-      environment_block.insert(environment_block.end(), text.begin(),
-                               text.end());
-      environment_block.push_back('\0');
+    for (const auto &[name, value] : spec.environment) {
+      environment[to_wide(name)] = to_wide(value);
     }
-    environment_block.push_back('\0');
+    for (const auto &[name, value] : environment) {
+      const std::wstring entry = name + L"=" + value;
+      environment_block.insert(environment_block.end(), entry.begin(),
+                               entry.end());
+      environment_block.push_back(L'\0');
+    }
+    environment_block.push_back(L'\0');
   }
 
-  STARTUPINFOA startup{};
+  STARTUPINFOW startup{};
   startup.cb = sizeof(startup);
-  startup.dwFlags = STARTF_USESTDHANDLES;
+  startup.dwFlags |= STARTF_USESTDHANDLES;
+  startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
   startup.hStdOutput = write_pipe;
   startup.hStdError = write_pipe;
-  startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
   PROCESS_INFORMATION info{};
-  DWORD flags = 0;
+  DWORD flags = CREATE_UNICODE_ENVIRONMENT;
   if (spec.no_window) {
     flags |= CREATE_NO_WINDOW;
   }
   if (spec.new_process_group) {
     flags |= CREATE_NEW_PROCESS_GROUP;
   }
-  std::vector<char> mutable_command(command_line.begin(), command_line.end());
-  mutable_command.push_back('\0');
-  const std::string working = spec.working_dir.string();
-  const BOOL ok = CreateProcessA(
-      nullptr, mutable_command.data(), nullptr, nullptr, TRUE, flags,
+  const std::wstring working_dir = spec.working_dir.wstring();
+  const BOOL created = CreateProcessW(
+      nullptr, command_line.data(), nullptr, nullptr, TRUE, flags,
       has_environment ? environment_block.data() : nullptr,
-      spec.working_dir.empty() ? nullptr : working.c_str(), &startup, &info);
+      working_dir.empty() ? nullptr : working_dir.c_str(), &startup, &info);
   CloseHandle(write_pipe);
-  if (!ok) {
+  if (!created) {
     CloseHandle(read_pipe);
     error = "failed to start process";
     return false;
@@ -496,25 +505,42 @@ bool Process::poll(int &exit_code) {
   if (impl_->reader.joinable()) {
     impl_->reader.join();
   }
+  if (impl_->process != nullptr) {
+    CloseHandle(impl_->process);
+    impl_->process = nullptr;
+  }
   impl_->running = false;
   exit_code = impl_->exit_code;
   return true;
 }
 
 void Process::terminate() {
-  if (impl_ == nullptr || !impl_->running) {
+  if (impl_ == nullptr || !impl_->running || impl_->process == nullptr) {
     return;
   }
   TerminateProcess(impl_->process, 1);
 }
 
 void Process::wait() {
-  if (impl_ == nullptr || !impl_->started) {
+  if (impl_ == nullptr || !impl_->started || !impl_->running) {
     return;
   }
-  WaitForSingleObject(impl_->process, INFINITE);
+  if (impl_->process != nullptr) {
+    WaitForSingleObject(impl_->process, INFINITE);
+    if (!impl_->child_reaped) {
+      DWORD code = 0;
+      if (GetExitCodeProcess(impl_->process, &code)) {
+        impl_->exit_code = static_cast<int>(code);
+      }
+      impl_->child_reaped = true;
+    }
+  }
   if (impl_->reader.joinable()) {
     impl_->reader.join();
+  }
+  if (impl_->process != nullptr) {
+    CloseHandle(impl_->process);
+    impl_->process = nullptr;
   }
   impl_->running = false;
 }
