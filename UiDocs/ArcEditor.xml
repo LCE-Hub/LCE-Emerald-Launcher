@@ -329,7 +329,7 @@
         </button>
       </row>
       <column if="{{noArc}}" class="arc-panel" width="1216px" height="518px" padding="12" align="center" justify="center">
-        <column class="arc-recess" width="100%" height="500px" align="center" justify="center" gap="16">
+        <column class="arc-recess" width="100%" height="98%" align="center" justify="center" gap="16">
           <image class="arc-empty-icon" src="/images/tools/arc.png" fit="contain" align="center" />
           <label class="arc-empty-text" text="{{openToBegin}}" align="center" text-align="center" />
           <row gap="12" align="center" justify="center">
