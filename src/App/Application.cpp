@@ -14,6 +14,7 @@
 #include "Ui/Views/ColEditorView.hpp"
 #include "Ui/Views/GrfEditorView.hpp"
 #include "Ui/Views/LocEditorView.hpp"
+#include "Ui/Views/OptionsEditorView.hpp"
 #include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/VersionsView.hpp"
 #include "Ui/Views/WorkshopView.hpp"
@@ -281,7 +282,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   ui_->set_status_text(EMERALD_VERSION_TEXT);
   ui::register_views(*ui_, &versions_view_, &workshop_view_, &pck_editor_view_,
                      &col_editor_view_, &arc_editor_view_, &grf_editor_view_,
-                              &loc_editor_view_);
+                              &loc_editor_view_, &options_editor_view_);
   ui::UiServices &services = ui_services_;
   services.config = &config_;
   services.playtime = &playtime_;
@@ -696,6 +697,10 @@ void Application::render() {
   }
   if (loc_editor_view_ != nullptr &&
       loc_editor_view_->consume_file_picks(ui_services_)) {
+    ui_->invalidate();
+  }
+  if (options_editor_view_ != nullptr &&
+      options_editor_view_->consume_file_picks(ui_services_)) {
     ui_->invalidate();
   }
   if (skins::SkinUiState::instance().sync_needed) {

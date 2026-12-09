@@ -9,6 +9,7 @@
 #include "Ui/Views/HomeView.hpp"
 #include "Ui/Views/LceOnlineView.hpp"
 #include "Ui/Views/LocEditorView.hpp"
+#include "Ui/Views/OptionsEditorView.hpp"
 #include "Ui/Views/OverlayView.hpp"
 #include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/ScreenshotsView.hpp"
@@ -23,7 +24,8 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
                     WorkshopView **workshop_view, PckEditorView **pck_editor_view,
                     ColEditorView **col_editor_view, ArcEditorView **arc_editor_view,
                     GrfEditorView **grf_editor_view,
-                    LocEditorView **loc_editor_view) {
+                    LocEditorView **loc_editor_view,
+                    OptionsEditorView **options_editor_view) {
   ui.register_screen(std::make_unique<HomeView>());
   ui.register_screen(std::make_unique<SettingsView>());
   ui.register_screen(std::make_unique<SetupView>());
@@ -69,6 +71,11 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
     *loc_editor_view = loc_editor.get();
   }
   ui.register_screen(std::move(loc_editor));
+  auto options_editor = std::make_unique<OptionsEditorView>();
+  if (options_editor_view != nullptr) {
+    *options_editor_view = options_editor.get();
+  }
+  ui.register_screen(std::move(options_editor));
   ui.register_screen(std::make_unique<OverlayView>());
 }
 } // namespace emerald::ui

@@ -116,6 +116,9 @@ std::string view_details(const std::string &view) {
   if (view == "loc-editor") {
       return "Editing a LOC file";
   }
+  if (view == "options-editor") {
+      return "Editing options";
+  }
   return "In Menus";
 }
 } // namespace

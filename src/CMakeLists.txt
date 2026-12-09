@@ -161,6 +161,7 @@ set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific ord
     Ui/Views/ArcEditorView.cpp
     Ui/Views/GrfEditorView.cpp
     Ui/Views/LocEditorView.cpp
+    Ui/Views/OptionsEditorView.cpp
     Skins/SkinLibrary.cpp
     Skins/SkinAssets.cpp
     Skins/SkinFetch.cpp

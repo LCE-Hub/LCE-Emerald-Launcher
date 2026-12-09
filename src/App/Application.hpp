@@ -28,6 +28,7 @@ class ArcEditorView;
 class ColEditorView;
 class GrfEditorView;
 class LocEditorView;
+class OptionsEditorView;
 class PckEditorView;
 class VersionsView;
 class WorkshopView;
@@ -74,6 +75,7 @@ private:
   ui::ArcEditorView *arc_editor_view_ = nullptr;
   ui::GrfEditorView *grf_editor_view_ = nullptr;
   ui::LocEditorView *loc_editor_view_ = nullptr;
+  ui::OptionsEditorView *options_editor_view_ = nullptr;
   ui::UiServices ui_services_;
   ui::ClickVfx click_vfx_;
   std::vector<SDL_Gamepad *> gamepads_;

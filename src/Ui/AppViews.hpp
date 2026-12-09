@@ -5,6 +5,7 @@ class ArcEditorView;
 class ColEditorView;
 class GrfEditorView;
 class LocEditorView;
+class OptionsEditorView;
 class PckEditorView;
 class VersionsView;
 class WorkshopView;
@@ -15,5 +16,6 @@ void register_views(lazuli::UiSystem &ui,
                     ColEditorView **col_editor_view = nullptr,
                     ArcEditorView **arc_editor_view = nullptr,
                     GrfEditorView **grf_editor_view = nullptr,
-                    LocEditorView **loc_editor_view = nullptr);
+                    LocEditorView **loc_editor_view = nullptr,
+                    OptionsEditorView **options_editor_view = nullptr);
 } // namespace emerald::ui
