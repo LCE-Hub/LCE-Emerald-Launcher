@@ -196,10 +196,8 @@ keys:
 	@if [ ! -f $(ROOT)/android/app/release.keystore ]; then \
 		if [ -f $(HOME)/.tauri/release.keystore ]; then \
 			cp $(HOME)/.tauri/release.keystore $(ROOT)/android/app/release.keystore; \
-		elif [ -f $(ROOT)/old/src-tauri/gen/android/app/release.keystore ]; then \
-			cp $(ROOT)/old/src-tauri/gen/android/app/release.keystore $(ROOT)/android/app/release.keystore; \
 		else \
-			echo "error: no release.keystore found in $(HOME)/.tauri or $(ROOT)/old"; exit 1; \
+			echo "error: $(ROOT)/android/app/release.keystore missing (also checked $(HOME)/.tauri/release.keystore)"; exit 1; \
 		fi; \
 	fi
 	@if [ ! -f $(ROOT)/android/app/key.properties ]; then \

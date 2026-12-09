@@ -101,6 +101,9 @@ target_link_libraries(emerald_core
         CURL::libcurl
         PkgConfig::EMERALD_ARCHIVE
 )
+if(WIN32)
+    target_link_libraries(emerald_core PUBLIC ws2_32)
+endif()
 
 emerald_apply_warnings(emerald_core)
 find_package(Threads REQUIRED)

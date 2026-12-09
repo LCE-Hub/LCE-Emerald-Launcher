@@ -1,0 +1,45 @@
+name: Update Homebrew Cask (Stable)
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  update-cask:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download release assets and update homebrew files
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VERSION="${TAG#v}"
+          echo "Processing tag $TAG (version: $VERSION)"
+          
+          mkdir -p dist
+          gh release download "$TAG" --dir dist --pattern "*_macos_x86_64.tar.gz" --pattern "*_macos_arm64.tar.gz" --pattern "*_amd64.tar.gz" -R "${{ github.repository }}"
+          ls -l dist
+          
+          INTEL_HASH=$(sha256sum dist/*_macos_x86_64.tar.gz | cut -d' ' -f1)
+          ARM_HASH=$(sha256sum dist/*_macos_arm64.tar.gz | cut -d' ' -f1)
+          LINUX_HASH=$(sha256sum dist/*_amd64.tar.gz | cut -d' ' -f1)
+          
+          echo "Intel SHA: $INTEL_HASH"
+          echo "ARM SHA: $ARM_HASH"
+          echo "Linux SHA: $LINUX_HASH"
+          
+          python3 scripts/update-homebrew.py --type stable --version "$VERSION" --intel-hash "$INTEL_HASH" --arm-hash "$ARM_HASH" --linux-hash "$LINUX_HASH"
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/ Formula/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update stable Homebrew casks/formula [skip ci]" && git push origin main)

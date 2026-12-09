@@ -4,9 +4,14 @@
 #include "Instances/Workshop.hpp"
 #include <archive.h>
 #include <archive_entry.h>
+#include <cstdint>
+#include <cstdio>
 #include <string_view>
 #include <sys/stat.h>
 #include <vector>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 namespace emerald::instances {
 namespace {
 bool safe_path_within(const std::filesystem::path &base,
@@ -29,10 +34,10 @@ bool safe_path_within(const std::filesystem::path &base,
 
 void write_from_archive(struct archive *archive, struct archive_entry *entry,
                         const std::filesystem::path &dest) {
-  const mode_t mode = archive_entry_perm(entry);
+  const auto mode = static_cast<unsigned int>(archive_entry_perm(entry));
   const void *buffer = nullptr;
   size_t size = 0;
-  la_ssize_t offset = 0;
+  la_int64_t offset = 0;
   std::FILE *out = std::fopen(dest.string().c_str(), "wb");
   if (out == nullptr) {
     return;
@@ -45,9 +50,13 @@ void write_from_archive(struct archive *archive, struct archive_entry *entry,
     }
   }
   std::fclose(out);
+#if !defined(_WIN32)
   if (mode != 0) {
-    chmod(dest.string().c_str(), static_cast<mode_t>(mode) & 0777);
+    ::chmod(dest.string().c_str(), static_cast<mode_t>(mode & 0777u));
   }
+#else
+  (void)mode;
+#endif
 }
 
 bool names_match_keep(const std::filesystem::path &child,

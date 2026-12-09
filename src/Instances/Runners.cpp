@@ -4,8 +4,10 @@
 #include "Instances/Downloader.hpp"
 #include "Instances/Installer.hpp"
 #include <cstdlib>
-#include <unistd.h>
 #include <unordered_set>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 namespace emerald::instances {
 namespace {
 std::string environment(const char *name) {
@@ -15,8 +17,14 @@ std::string environment(const char *name) {
 
 bool is_executable_file(const std::filesystem::path &path) {
   std::error_code error;
-  return std::filesystem::is_regular_file(path, error) &&
-         access(path.string().c_str(), X_OK) == 0;
+  if (!std::filesystem::is_regular_file(path, error)) {
+    return false;
+  }
+#if defined(_WIN32)
+  return true;
+#else
+  return ::access(path.string().c_str(), X_OK) == 0;
+#endif
 }
 
 std::string find_in_path(const std::string &program) {

@@ -268,8 +268,10 @@ Json SettingsView::data(const UiServices &services) const {
                                "settings.menu:launcher"));
     items.push_back(
         row_button(translate(services, "settings.game"), "settings.menu:game"));
+#ifndef __ANDROID__
     items.push_back(row_button(translate(services, "settings.controls"),
                                "settings.menu:controls"));
+#endif
 #ifdef __ANDROID__
     items.push_back(row_button(translate(services, "settings.android"),
                                "settings.menu:android"));

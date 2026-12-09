@@ -1,0 +1,398 @@
+name: publish
+on:
+  workflow_dispatch:
+
+jobs:
+  get-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      body: ${{ steps.version.outputs.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          VERSION=$(sed -n 's/.*VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt | head -n 1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "body<<EOF" >> "$GITHUB_OUTPUT"
+          if [ -f RELEASE_NOTES.md ]; then cat RELEASE_NOTES.md; fi
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+  build-goldmapper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: install mingw toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 make
+      - name: build GoldMapper
+        run: |
+          cmake -DGOLDMAPPER_DIR="${PWD}/GoldMapper" -DRESOURCE_DIR="${PWD}/resources" -P cmake/GoldMapper.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldmapper
+          path: |
+            resources/GoldMapperLib.dll
+            resources/GoldMapperLauncher.exe
+            resources/SDL3.dll
+
+  build-linux:
+    needs: [get-version, build-goldmapper]
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config \
+            libcurl4-openssl-dev libarchive-dev libsqlite3-dev \
+            libfreetype-dev libharfbuzz-dev \
+            libasound2-dev libpulse-dev libaudio-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+            libxi-dev libxss-dev libxtst-dev libxkbcommon-dev \
+            libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
+            libdbus-1-dev libibus-1.0-dev libudev-dev libpipewire-0.3-dev \
+            libwayland-dev libdecor-0-dev liburing-dev
+      - name: download GoldMapper
+        uses: actions/download-artifact@v4
+        with:
+          name: goldmapper
+          path: resources
+      - name: configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
+      - name: build
+        run: cmake --build build --parallel
+      - name: package
+        run: |
+          mkdir -p dist
+          cp build/src/emerald-legacy-launcher dist/
+          cp README.md LICENSE dist/ || true
+          ARCH=${{ matrix.arch }}; [ "$ARCH" = x86_64 ] && ARCH=amd64; tar -C dist -czf LCE.Emerald.Launcher_${{ needs.get-version.outputs.version }}_${ARCH}.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: LCE.Emerald.Launcher_*_*.tar.gz
+
+  build-windows:
+    needs: [get-version, build-goldmapper]
+    runs-on: windows-latest
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: download GoldMapper
+        uses: actions/download-artifact@v4
+        with:
+          name: goldmapper
+          path: resources
+      - name: setup vcpkg cache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+      - name: install dependencies
+        shell: pwsh
+        env:
+          VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
+        run: |
+          vcpkg install curl libarchive --triplet x64-windows-release
+          choco install nsis -y --no-progress
+      - name: configure
+        shell: pwsh
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-release
+      - name: build
+        run: cmake --build build --config Release --parallel
+      - name: package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $exe = Get-ChildItem -Path build -Recurse -Filter emerald-legacy-launcher.exe | Select-Object -First 1
+          Copy-Item $exe.FullName dist/
+          Get-ChildItem -Path build -Recurse -Filter *.dll | ForEach-Object { Copy-Item $_.FullName dist/ -ErrorAction SilentlyContinue }
+          if (Test-Path README.md) { Copy-Item README.md dist/ }
+          if (Test-Path LICENSE) { Copy-Item LICENSE dist/ }
+          if (Test-Path resources/icon.ico) { Copy-Item resources/icon.ico dist/emerald.ico }
+          Compress-Archive -Path dist/* -DestinationPath LCE.Emerald.Launcher_${env:APP_VERSION}_windows-x64.zip
+          $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (!(Test-Path $makensis)) { $makensis = "makensis" }
+          $dist = (Resolve-Path dist).Path
+          $nsisArgs = @(
+            "/DAPP_VERSION=$env:APP_VERSION",
+            "/DAPP_DIR=$dist",
+            "/DOUT_FILE=LCE.Emerald.Launcher_${env:APP_VERSION}_x64-setup.exe"
+          )
+          if (Test-Path resources/icon.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path resources/icon.ico).Path)" } elseif (Test-Path dist/emerald.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path dist/emerald.ico).Path)" }
+          $nsisArgs += "pkg/windows/installer.nsi"
+          & $makensis @nsisArgs
+      - name: sign updater artifacts
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { Write-Host "No TAURI_SIGNING_PRIVATE_KEY, how did we get here"; exit 0 }
+          $cliUrl = "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.13.0/cargo-tauri-x86_64-pc-windows-msvc.zip"
+          Invoke-WebRequest -Uri $cliUrl -OutFile tauri-cli.zip
+          Expand-Archive -Path tauri-cli.zip -DestinationPath tauri-cli
+          $tauri = Get-ChildItem -Path tauri-cli -Recurse -Filter cargo-tauri.exe | Select-Object -First 1
+          & $tauri.FullName signer sign "LCE.Emerald.Launcher_${env:APP_VERSION}_x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            LCE.Emerald.Launcher_*_windows-x64.zip
+            LCE.Emerald.Launcher_*_x64-setup.exe
+            LCE.Emerald.Launcher_*_x64-setup.exe.sig
+
+  build-macos:
+    needs: [get-version, build-goldmapper]
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            arch: arm64
+          - runner: macos-13
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: install dependencies
+        run: brew install cmake ninja pkg-config libarchive
+      - name: download GoldMapper
+        uses: actions/download-artifact@v4
+        with:
+          name: goldmapper
+          path: resources
+      - name: configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix libarchive)"
+      - name: build
+        run: cmake --build build --parallel
+      - name: package
+        run: |
+          mkdir -p dist
+          if [ -d build/src/emerald-legacy-launcher.app ]; then
+            ditto -c -k --sequesterRsrc --keepParent build/src/emerald-legacy-launcher.app dist/emerald-legacy-launcher.app.zip
+          else
+            cp build/src/emerald-legacy-launcher dist/
+          fi
+          cp README.md LICENSE dist/ || true
+          tar -C dist -czf LCE.Emerald.Launcher_${{ needs.get-version.outputs.version }}_macos_${{ matrix.arch }}.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: LCE.Emerald.Launcher_*_macos_*.tar.gz
+
+  build-appimage:
+    needs: [build-goldmapper]
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: bootstrap
+        run: |
+          pacman -Syu --noconfirm archlinux-keyring
+          pacman -S --noconfirm --needed git
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: install dependencies
+        run: |
+          pacman -S --noconfirm --needed \
+            base-devel cmake ninja pkgconf nodejs wget patchelf zsync \
+            curl libarchive sqlite freetype2 harfbuzz \
+            alsa-lib libpulse libx11 libxext libxrandr libxcursor libxfixes \
+            libxi libxss libxtst libxkbcommon libdrm libgbm mesa libglvnd \
+            dbus libpipewire wayland libdecor liburing
+      - name: download GoldMapper
+        uses: actions/download-artifact@v4
+        with:
+          name: goldmapper
+          path: resources
+      - name: configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
+      - name: build
+        run: cmake --build build --parallel
+      - name: install into /usr
+        run: |
+          install -Dm755 build/src/emerald-legacy-launcher /usr/bin/emerald-legacy-launcher
+          install -Dm644 flatpak/io.github.Emerald_Legacy_Launcher.Emerald_Legacy_Launcher.desktop /usr/share/applications/emerald-legacy-launcher.desktop
+          sed -i 's|^Icon=.*|Icon=emerald-legacy-launcher|' /usr/share/applications/emerald-legacy-launcher.desktop
+          install -Dm644 public/images/icon.png /usr/share/icons/hicolor/128x128/apps/emerald-legacy-launcher.png
+      - name: build AppImage
+        env:
+          DESKTOP: /usr/share/applications/emerald-legacy-launcher.desktop
+          ICON: /usr/share/icons/hicolor/128x128/apps/emerald-legacy-launcher.png
+        run: |
+          cd pkg/AppImage
+          chmod +x ./AppImage.sh
+          ./AppImage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: pkg/AppImage/dist/*.AppImage*
+
+  build-flatpak:
+    runs-on: ubuntu-latest
+    container:
+      image: bilelmoussaoui/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: emerald.flatpak
+          manifest-path: flatpak/io.github.Emerald_Legacy_Launcher.Emerald_Legacy_Launcher.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: emerald.flatpak
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: setup Android SDK
+        uses: android-actions/setup-android@v4
+      - name: install Android SDK components
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          yes | sdkmanager --licenses
+      - name: install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build glslang-tools
+      - name: set up android signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+          cat > android/app/key.properties <<EOF
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEYSTORE_PASSWORD
+          storeFile=release.keystore
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          EOF
+      - name: build APK
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          SDK: ${{ env.ANDROID_HOME }}
+        run: |
+          make -C android_extras assets
+          make -C android_extras build
+      - name: rename APK
+        run: |
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          mkdir -p dist-apk
+          cp "$APK" dist-apk/app-universal-release.apk
+      - name: upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist-apk/app-universal-release.apk
+
+  publish-release:
+    needs:
+      [
+        get-version,
+        build-linux,
+        build-windows,
+        build-macos,
+        build-android,
+        build-flatpak,
+        build-appimage,
+      ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.get-version.outputs.version }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: generate latest.json
+        shell: bash
+        env:
+          RELEASE_BODY: ${{ needs.get-version.outputs.body }}
+        run: |
+          export VERSION TAG="v${VERSION}" PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+          export WIN_SIG=""
+          SIG_FILE=$(ls artifacts/windows-x64/LCE.Emerald.Launcher_*_x64-setup.exe.sig 2>/dev/null | head -n 1 || true)
+          if [ -n "$SIG_FILE" ]; then
+            export WIN_SIG="$(cat "$SIG_FILE")"
+          fi
+          python3 -c "
+          import json, os
+          version = os.environ['VERSION']
+          base = f\"https://github.com/{os.environ['REPO']}/releases/download/v{version}\"
+          win_sig = os.environ.get('WIN_SIG', '')
+          platforms = {}
+          win_url = f\"{base}/LCE.Emerald.Launcher_{version}_x64-setup.exe\"
+          if win_sig:
+              platforms['windows-x86_64'] = {'signature': win_sig, 'url': win_url}
+              platforms['windows-x86_64-nsis'] = {'signature': win_sig, 'url': win_url}
+          data = {'version': version, 'notes': os.environ.get('RELEASE_BODY', ''), 'pub_date': os.environ['PUB_DATE'], 'platforms': platforms}
+          open('latest.json','w').write(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+          "
+          echo "Generated latest.json:"
+          cat latest.json
+      - uses: softprops/action-gh-release@v2
+        with:
+          body: ${{ needs.get-version.outputs.body }}
+          tag_name: v${{ needs.get-version.outputs.version }}
+          name: Emerald v${{ needs.get-version.outputs.version }}
+          files: |
+            artifacts/linux-x86_64/*
+            artifacts/linux-aarch64/*
+            artifacts/windows-x64/*
+            artifacts/macos-arm64/*
+            artifacts/macos-x86_64/*
+            artifacts/android-apk/*
+            artifacts/flatpak/*
+            artifacts/appimage/*
+            latest.json
+          draft: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
