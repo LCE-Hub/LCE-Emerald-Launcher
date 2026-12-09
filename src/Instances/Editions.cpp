@@ -13,7 +13,7 @@ const std::vector<Edition> &build_base_editions() {
        "Project aiming to faithfully backport TUs, add cross-play and more!",
        "https://gitea.str1k3r.xyz/cafeberry/cafeberry/releases/download/latest/"
        "LCEWindows64.zip",
-       "/images/cafeberry_title.png", "", "vanilla_tu24", "", false, false,
+       "/images/cafeberry_title.png", "/images/cafeberry.png", "vanilla_tu24", "", false, false,
        false, false, false, false},
       {"legacy_nether_fork", "Hellish Ends",
        "QoL, Random additions, and Nether/End/Aether dimensions overhaul "
