@@ -57,6 +57,8 @@ void android_prepare_runtime_files() {}
 std::uint32_t deeplink_event_type() { return 0; }
 void queue_deeplink(std::string_view) {}
 std::vector<std::string> take_deeplinks() { return {}; }
+bool android_pick_folder() { return false; }
+std::optional<std::string> take_folder_pick() { return std::nullopt; }
 std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri) {
   std::ifstream input(std::filesystem::path(std::string(uri)), std::ios::binary);
   if (!input.is_open()) {
@@ -261,6 +263,64 @@ std::vector<std::string> take_deeplinks() {
   return urls;
 }
 
+namespace {
+std::mutex folder_pick_mutex;
+std::optional<std::string> pending_folder_pick;
+}
+
+void queue_folder_pick(std::string path) {
+  if (path.empty()) {
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> lock(folder_pick_mutex);
+    pending_folder_pick = std::move(path);
+  }
+  SDL_Event event{};
+  event.type = deeplink_event_type();
+  if (event.type != 0xFFFFFFFFu) {
+    SDL_PushEvent(&event);
+  }
+}
+
+std::optional<std::string> take_folder_pick() {
+  std::lock_guard<std::mutex> lock(folder_pick_mutex);
+  std::optional<std::string> path = std::move(pending_folder_pick);
+  pending_folder_pick.reset();
+  return path;
+}
+
+bool android_pick_folder() {
+  JNIEnv *env = static_cast<JNIEnv *>(SDL_GetAndroidJNIEnv());
+  if (env == nullptr) {
+    core::error("android: no JNI environment");
+    return false;
+  }
+  jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+  if (activity == nullptr) {
+    core::error("android: no activity");
+    return false;
+  }
+  jclass activity_class = env->GetObjectClass(activity);
+  jmethodID pick_folder = env->GetMethodID(activity_class, "launchFolderPicker", "()V");
+  if (pick_folder == nullptr) {
+    core::error("android: launchFolderPicker not found");
+    env->ExceptionClear();
+    env->DeleteLocalRef(activity_class);
+    env->DeleteLocalRef(activity);
+    return false;
+  }
+  env->CallVoidMethod(activity, pick_folder);
+  const bool exception = env->ExceptionCheck();
+  if (exception) {
+    env->ExceptionDescribe();
+    env->ExceptionClear();
+  }
+  env->DeleteLocalRef(activity_class);
+  env->DeleteLocalRef(activity);
+  return !exception;
+}
+
 std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri) {
   const std::string value(uri);
   if (value.rfind("content://", 0) != 0) {
@@ -367,5 +427,21 @@ Java_com_emerald_legacy_MainActivity_nativeHandleDeeplink(JNIEnv *env, jobject,
   env->ReleaseStringUTFChars(url, chars);
   emerald::core::info("android: got deeplink: " + value);
   emerald::platform::queue_deeplink(value);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_emerald_legacy_MainActivity_nativeHandleFolderPick(JNIEnv *env, jobject,
+                                                            jstring path) {
+  if (path == nullptr) {
+    return;
+  }
+  const char *chars = env->GetStringUTFChars(path, nullptr);
+  if (chars == nullptr) {
+    return;
+  }
+  const std::string value(chars);
+  env->ReleaseStringUTFChars(path, chars);
+  emerald::core::info("android: got folder pick: " + value);
+  emerald::platform::queue_folder_pick(value);
 }
 #endif

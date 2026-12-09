@@ -23,5 +23,7 @@ void android_prepare_runtime_files();
 std::uint32_t deeplink_event_type();
 void queue_deeplink(std::string_view url);
 std::vector<std::string> take_deeplinks();
+bool android_pick_folder();
+std::optional<std::string> take_folder_pick();
 std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri);
 } // namespace emerald::platform

@@ -12,6 +12,7 @@
 #include "Launch/Servers.hpp"
 #include "Net/HttpClient.hpp"
 #include "Platform/Platform.hpp"
+#include "Platform/AndroidBridge.hpp"
 #include "Skins/SkinAssets.hpp"
 #include "Skins/SkinUiState.hpp"
 #include "Ui/EditionResolver.hpp"
@@ -1095,17 +1096,28 @@ bool VersionsView::save_import_modal(UiServices &services) {
 }
 
 void VersionsView::open_folder_picker() {
+#if defined(__ANDROID__)
+  platform::android_pick_folder();
+#else
   int count = 0;
   SDL_Window **windows = SDL_GetWindows(&count);
   SDL_Window *window = count > 0 ? windows[0] : nullptr;
   SDL_ShowOpenFolderDialog(import_folder_callback, nullptr, window, nullptr,
                            false);
   SDL_free(windows);
+#endif
 }
 
 bool VersionsView::consume_folder_pick() {
   if (!g_import_folder_pick.has_value()) {
-    return false;
+    if (!import_modal_) {
+      return false;
+    }
+    std::optional<std::string> picked = platform::take_folder_pick();
+    if (!picked.has_value()) {
+      return false;
+    }
+    g_import_folder_pick = std::move(picked);
   }
   import_path_ = *g_import_folder_pick;
   g_import_folder_pick.reset();
@@ -1335,17 +1347,28 @@ bool VersionsView::consume_backup_pick(UiServices &services) {
 
 void VersionsView::open_custom_path_picker(const std::string &id) {
   custom_path_pending_id_ = id;
+#if defined(__ANDROID__)
+  platform::android_pick_folder();
+#else
   int count = 0;
   SDL_Window **windows = SDL_GetWindows(&count);
   SDL_Window *window = count > 0 ? windows[0] : nullptr;
   SDL_ShowOpenFolderDialog(custom_path_callback, nullptr, window, nullptr,
                            false);
   SDL_free(windows);
+#endif
 }
 
 bool VersionsView::consume_custom_path_pick(UiServices &services) {
   if (!g_custom_path_pick.has_value()) {
-    return false;
+    if (custom_path_pending_id_.empty()) {
+      return false;
+    }
+    std::optional<std::string> picked = platform::take_folder_pick();
+    if (!picked.has_value()) {
+      return false;
+    }
+    g_custom_path_pick = std::move(picked);
   }
   const std::string picked = std::move(*g_custom_path_pick);
   g_custom_path_pick.reset();
