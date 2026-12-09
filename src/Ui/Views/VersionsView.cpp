@@ -761,7 +761,7 @@ Json VersionsView::data(const UiServices &services) const {
                            has_update ? "Update Available" : "Repair"),
                  "versions.repair:" + id, false);
       }
-      if (!installed && is_desktop && !menu_edition->url.empty()) {
+      if (!installed && !menu_edition->url.empty()) {
         add_item("/images/Download_Icon.png",
                  ui_text(services, "versions.downloadToCustomPath",
                          "Download to custom path"),
