@@ -24,12 +24,19 @@
       border-width: 12px;
     }
     .sq-btn-icon { width: 32px; height: 32px; }
+    .home-splash {
+      width: 720px;
+      height: 24px;
+      color: #ffff55;
+      font-size: 48px;
+    }
   </style>
   <view id="home">
     <tooltip icon="A">{{t:common.select}}</tooltip>
     <column width="1280px" height="720px" align="center" justify="center" padding="40">
-      <use template="TitleImage" />
-      <column height="50px" />
+      <use template="TitleImage" onclick="home.splash" />
+      <splash id="home-splash" class="home-splash" text="{{splashText}}" />
+      <column height="26px" />
       <column class="home-container" align="center">
         <column class="buttons" align="center">
           <use if="{{showPlay}}" template="HomeButton" action="versions.launch:{{profile}}" label="{{t:home.playGame}}" />

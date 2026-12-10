@@ -4,14 +4,33 @@
 #include "Launch/Servers.hpp"
 #include "Platform/Platform.hpp"
 #include "Ui/EditionResolver.hpp"
+#include "Ui/Splashes.hpp"
 #include <algorithm>
 #include <cctype>
+#include <random>
 namespace emerald::ui {
+namespace {
+std::size_t random_splash_index() {
+  const auto &items = splashes();
+  if (items.empty()) {
+    return 0;
+  }
+  static std::mt19937 rng{std::random_device{}()};
+  std::uniform_int_distribution<std::size_t> dist(0, items.size() - 1);
+  return dist(rng);
+}
+} // namespace
+
 Json HomeView::data(const UiServices &services) const {
+  if (!splash_initialized_) {
+    splash_index_ = random_splash_index();
+    splash_initialized_ = true;
+  }
   bool installed = false;
   std::string profile = "legacy_evolved";
   Json data = Json::object();
   data["titleImage"] = "/images/MenuTitle.png";
+  data["splashText"] = splashes().empty() ? "" : splashes()[splash_index_ % splashes().size()];
   data["username"] = "";
   data["usernameWidth"] = "65px";
   data["profile"] = "legacy_evolved";
@@ -82,6 +101,10 @@ Json HomeView::data(const UiServices &services) const {
 }
 
 bool HomeView::action(std::string_view name, UiServices &services) {
+  if (name == "home.splash") {
+    splash_index_ = random_splash_index();
+    return true;
+  }
   if (services.config == nullptr) {
     return false;
   }
@@ -124,6 +147,11 @@ bool HomeView::action(std::string_view name, UiServices &services) {
     return true;
   }
   return false;
+}
+
+void HomeView::on_enter() {
+  splash_index_ = random_splash_index();
+  splash_initialized_ = true;
 }
 
 bool HomeView::on_escape(UiServices &) {
