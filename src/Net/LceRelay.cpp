@@ -11,6 +11,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -61,6 +62,39 @@ void shutdown_socket(socket_t handle) {
 #endif
 }
 
+void configure_stream_socket(socket_t handle) {
+  int no_delay = 1;
+  ::setsockopt(handle, IPPROTO_TCP, TCP_NODELAY,
+               reinterpret_cast<const char *>(&no_delay), sizeof(no_delay));
+#ifdef SO_KEEPALIVE
+  int keep_alive = 1;
+  ::setsockopt(handle, SOL_SOCKET, SO_KEEPALIVE,
+               reinterpret_cast<const char *>(&keep_alive), sizeof(keep_alive));
+#endif
+}
+
+bool send_all(socket_t handle, const char *data, std::size_t size) {
+  std::size_t sent = 0;
+  while (sent < size) {
+#ifdef _WIN32
+    const int result =
+        ::send(handle, data + sent, static_cast<int>(size - sent), 0);
+#else
+#ifdef MSG_NOSIGNAL
+    const ssize_t result =
+        ::send(handle, data + sent, size - sent, MSG_NOSIGNAL);
+#else
+    const ssize_t result = ::send(handle, data + sent, size - sent, 0);
+#endif
+#endif
+    if (result <= 0) {
+      return false;
+    }
+    sent += static_cast<std::size_t>(result);
+  }
+  return true;
+}
+
 socket_t connect_tcp(const std::string &host, std::uint16_t port,
                      std::string &error) {
   net_init();
@@ -84,6 +118,7 @@ socket_t connect_tcp(const std::string &host, std::uint16_t port,
     }
     if (::connect(candidate, entry->ai_addr,
                   static_cast<int>(entry->ai_addrlen)) == 0) {
+      configure_stream_socket(candidate);
       handle = candidate;
       break;
     }
@@ -120,22 +155,7 @@ bool read_line(socket_t handle, std::string &line) {
 
 bool write_line(socket_t handle, const std::string &line) {
   const std::string data = line + "\n";
-  std::size_t sent = 0;
-  while (sent < data.size()) {
-#ifdef _WIN32
-    const int result =
-        ::send(handle, data.data() + sent, static_cast<int>(data.size() - sent),
-               0);
-#else
-    const ssize_t result =
-        ::send(handle, data.data() + sent, data.size() - sent, 0);
-#endif
-    if (result <= 0) {
-      return false;
-    }
-    sent += static_cast<std::size_t>(result);
-  }
-  return true;
+  return send_all(handle, data.data(), data.size());
 }
 
 void copy_bidirectional(socket_t a, socket_t b) {
@@ -166,23 +186,20 @@ void copy_bidirectional(socket_t a, socket_t b) {
 #ifdef _WIN32
     if (::select(0, &readable, nullptr, nullptr, nullptr) <= 0) {
 #else
-    const int highest = (a > b ? a : b) + 1;
+    const int highest = (a > b ? static_cast<int>(a) : static_cast<int>(b)) + 1;
     if (::select(highest, &readable, nullptr, nullptr, nullptr) <= 0) {
 #endif
       log_totals("select failed: " + socket_error());
       return;
     }
+
+    if (FD_ISSET(a, &readable)) {
 #ifdef _WIN32
-#define RELAY_IS_SET(fd) (FD_ISSET(fd, &readable) != 0)
-#define RELAY_RECV(fd) ::recv(fd, buffer, sizeof(buffer), 0)
-#define RELAY_SEND(fd, size) ::send(fd, buffer, static_cast<int>(size), 0)
+      const int received = ::recv(a, buffer, static_cast<int>(sizeof(buffer)), 0);
 #else
-#define RELAY_IS_SET(fd) (FD_ISSET(fd, &readable) != 0)
-#define RELAY_RECV(fd) ::recv(fd, buffer, sizeof(buffer), 0)
-#define RELAY_SEND(fd, size) ::send(fd, buffer, static_cast<size_t>(size), 0)
+      const int received =
+          static_cast<int>(::recv(a, buffer, sizeof(buffer), 0));
 #endif
-    if (RELAY_IS_SET(a)) {
-      const int received = static_cast<int>(RELAY_RECV(a));
       if (received <= 0) {
         log_totals(received == 0 ? "game closed the connection"
                                  : "game recv error: " + socket_error());
@@ -193,13 +210,18 @@ void copy_bidirectional(socket_t a, socket_t b) {
                    " B game -> proxy [" + hex_head(received) + "]");
       }
       outbound += static_cast<std::size_t>(received);
-      if (RELAY_SEND(b, received) < 0) {
+      if (!send_all(b, buffer, static_cast<std::size_t>(received))) {
         log_totals("send to proxy failed: " + socket_error());
         return;
       }
     }
-    if (RELAY_IS_SET(b)) {
-      const int received = static_cast<int>(RELAY_RECV(b));
+    if (FD_ISSET(b, &readable)) {
+#ifdef _WIN32
+      const int received = ::recv(b, buffer, static_cast<int>(sizeof(buffer)), 0);
+#else
+      const int received =
+          static_cast<int>(::recv(b, buffer, sizeof(buffer), 0));
+#endif
       if (received <= 0) {
         log_totals(received == 0 ? "proxy closed the connection"
                                  : "proxy recv error: " + socket_error());
@@ -210,7 +232,7 @@ void copy_bidirectional(socket_t a, socket_t b) {
                    " B proxy -> game [" + hex_head(received) + "]");
       }
       inbound += static_cast<std::size_t>(received);
-      if (RELAY_SEND(a, received) < 0) {
+      if (!send_all(a, buffer, static_cast<std::size_t>(received))) {
         log_totals("send to game failed: " + socket_error());
         return;
       }
@@ -257,6 +279,9 @@ void LceRelay::set_error(const std::string &message) {
 void LceRelay::track(std::intptr_t socket) {
   std::lock_guard<std::mutex> lock(sockets_mutex_);
   sockets_.push_back(socket);
+  if (stopping_.load()) {
+    shutdown_socket(static_cast<socket_t>(socket));
+  }
 }
 
 void LceRelay::untrack(std::intptr_t socket) {
@@ -473,6 +498,7 @@ void LceRelay::run_join(std::string token, std::string session) {
     active_.store(0);
     return;
   }
+  configure_stream_socket(local_stream);
   track(static_cast<std::intptr_t>(local_stream));
   core::info("lcerelay: game connected locally, relaying game <-> proxy");
   copy_bidirectional(local_stream, stream);
@@ -491,9 +517,7 @@ void LceRelay::stop_all() {
     std::lock_guard<std::mutex> lock(sockets_mutex_);
     for (const std::intptr_t handle : sockets_) {
       shutdown_socket(static_cast<socket_t>(handle));
-      close_socket(static_cast<socket_t>(handle));
     }
-    sockets_.clear();
   }
   for (std::thread &worker : workers_) {
     if (worker.joinable()) {
@@ -501,6 +525,13 @@ void LceRelay::stop_all() {
     }
   }
   workers_.clear();
+  {
+    std::lock_guard<std::mutex> lock(sockets_mutex_);
+    for (const std::intptr_t handle : sockets_) {
+      close_socket(static_cast<socket_t>(handle));
+    }
+    sockets_.clear();
+  }
   host_running_.store(0);
   join_listening_.store(0);
   hosted_clients_.store(0);

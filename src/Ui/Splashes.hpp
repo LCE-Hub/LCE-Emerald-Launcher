@@ -235,6 +235,9 @@ inline const std::vector<std::string> &splashes() {
     "Probably on XBOX",
     "Counterr on the Act",
     "nyaah~",
+    "HL3 CONFIRMED",
+    "El Psy Kongroo",
+    "Voxelia"
   };
   return kSplashes;
 }
