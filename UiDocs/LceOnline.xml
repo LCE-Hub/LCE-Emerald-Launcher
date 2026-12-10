@@ -293,7 +293,7 @@
                     id="lceonline-password"
                     class="lceo-input"
                     color="#ffffff"
-                    value=""
+                    value="{{authPassword}}"
                     onsubmit="lceonline.auth.password"
                     label="{{t:lceOnline.password}}"
                 />
@@ -318,8 +318,8 @@
                     id="lceonline-add-friend"
                     align="center"
                     class="modal-input"
-                    value=""
-                    onsubmit="lceonline.addFriend.submit"
+                    value="{{addFriendName}}"
+                    onsubmit="lceonline.addFriend.input"
                     label="{{t:lceOnline.username}}"
                 />
       </modal>

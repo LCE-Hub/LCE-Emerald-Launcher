@@ -11,6 +11,7 @@ public:
 private:
   std::string tab_ = "friends";
   bool add_friend_open_ = false;
+  std::string add_friend_name_;
   std::string auth_mode_ = "login";
   std::string auth_username_;
   std::string auth_password_;

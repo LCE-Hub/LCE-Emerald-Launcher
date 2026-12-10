@@ -104,11 +104,13 @@ Json LceOnlineView::data(const UiServices &services) const {
   data["invitesEmpty"] = invites.empty();
   data["inviteCount"] = invites.size();
   data["addFriendOpen"] = add_friend_open_;
+  data["addFriendName"] = add_friend_name_;
   data["authIsLogin"] = auth_mode_ == "login";
   data["authLoginClass"] = auth_mode_ == "login" ? "lce-action-btn-sel" : "";
   data["authRegisterClass"] =
       auth_mode_ == "register" ? "lce-action-btn-sel" : "";
   data["authUsername"] = auth_username_;
+  data["authPassword"] = auth_password_;
   data["authError"] = auth_error_;
   data["authSubmitLabel"] = translate(
       services, auth_mode_ == "login" ? "lceOnline.signIn"
@@ -196,16 +198,26 @@ bool LceOnlineView::action(std::string_view name, UiServices &services) {
   }
   if (verb == "lceonline.addFriend.open") {
     add_friend_open_ = true;
+    add_friend_name_.clear();
     services.focus_element("lceonline-add-friend");
     return true;
   }
   if (verb == "lceonline.addFriend.cancel") {
     add_friend_open_ = false;
+    add_friend_name_.clear();
+    return true;
+  }
+  if (verb == "lceonline.addFriend.input") {
+    add_friend_name_ = services.read_text_input();
     return true;
   }
   if (verb == "lceonline.addFriend.submit") {
-    const std::string target = services.read_text_input();
+    std::string target = services.read_text_input();
+    if (target.empty()) {
+      target = add_friend_name_;
+    }
     add_friend_open_ = false;
+    add_friend_name_.clear();
     if (!target.empty()) {
       services.lce_online->send_request(target);
     }
@@ -250,13 +262,29 @@ bool LceOnlineView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "lceonline.auth.username") {
-    auth_username_ = services.read_text_input();
-    services.focus_element("lceonline-password");
+    const std::string value = services.read_text_input();
+    if (!value.empty() || (services.text_edited != nullptr && services.text_edited())) {
+      auth_username_ = value;
+    }
+    auth_error_.clear();
     return true;
   }
-  if (verb == "lceonline.auth.password" || verb == "lceonline.auth.submit") {
+  if (verb == "lceonline.auth.password") {
+    const std::string value = services.read_text_input();
+    if (!value.empty() || (services.text_edited != nullptr && services.text_edited())) {
+      auth_password_ = value;
+    }
+    auth_error_.clear();
+    return true;
+  }
+  if (verb == "lceonline.auth.submit") {
     if (services.text_edited != nullptr && services.text_edited()) {
-      auth_password_ = services.read_text_input();
+      const std::string value = services.read_text_input();
+      if (auth_password_.empty()) {
+        auth_password_ = value;
+      } else if (auth_username_.empty()) {
+        auth_username_ = value;
+      }
     }
     if (auth_username_.empty() || auth_password_.empty()) {
       auth_error_ = translate(services, "lceOnline.enterCredentials",
