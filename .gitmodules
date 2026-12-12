@@ -7,3 +7,15 @@
 [submodule "GoldMapper"]
 	path = GoldMapper
 	url = https://github.com/LCE-Hub/GoldMapper
+[submodule "src/discord_ipc_cpp"]
+	path = src/discord_ipc_cpp
+	url = https://github.com/LCE-Hub/discordipc
+[submodule "Lazuli"]
+	path = Lazuli
+	url = https://github.com/LCE-Hub/Lazuli
+[submodule "src/Formats"]
+	path = src/Formats
+	url = https://github.com/LCE-Hub/libemeraldformats
+[submodule "third_party/leveldb"]
+	path = third_party/leveldb
+	url = https://github.com/google/leveldb.git

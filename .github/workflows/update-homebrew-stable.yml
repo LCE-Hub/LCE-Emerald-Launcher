@@ -24,14 +24,12 @@ jobs:
           echo "Processing tag $TAG (version: $VERSION)"
           
           mkdir -p dist
-          # Download the Intel dmg, Apple Silicon dmg, and Linux AppImage
-          gh release download "$TAG" --dir dist --pattern "*_x64.dmg" --pattern "*_aarch64.dmg" --pattern "*_amd64.AppImage" -R "${{ github.repository }}"
+          gh release download "$TAG" --dir dist --pattern "*_macos_x86_64.tar.gz" --pattern "*_macos_arm64.tar.gz" --pattern "*_amd64.tar.gz" -R "${{ github.repository }}"
           ls -l dist
           
-          # Calculate hashes
-          INTEL_HASH=$(sha256sum dist/*_x64.dmg | cut -d' ' -f1)
-          ARM_HASH=$(sha256sum dist/*_aarch64.dmg | cut -d' ' -f1)
-          LINUX_HASH=$(sha256sum dist/*_amd64.AppImage | cut -d' ' -f1)
+          INTEL_HASH=$(sha256sum dist/*_macos_x86_64.tar.gz | cut -d' ' -f1)
+          ARM_HASH=$(sha256sum dist/*_macos_arm64.tar.gz | cut -d' ' -f1)
+          LINUX_HASH=$(sha256sum dist/*_amd64.tar.gz | cut -d' ' -f1)
           
           echo "Intel SHA: $INTEL_HASH"
           echo "ARM SHA: $ARM_HASH"

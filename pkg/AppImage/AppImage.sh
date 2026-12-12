@@ -28,20 +28,16 @@ SHARUN="$SHARUN_REPO/$STABLE_SHA/useful-tools/quick-sharun.sh"
 DEBLOATED_PKGS="$SHARUN_REPO/$STABLE_SHA/useful-tools/get-debloated-pkgs.sh"
 #export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
 export OUTNAME=Emerald-Legacy-Launcher-anylinux-"$ARCH".AppImage
-export DESKTOP="/usr/share/applications/LCE Emerald Launcher.desktop"
-export ICON=/usr/share/icons/hicolor/256x256@2/apps/emerald-legacy-launcher.png
+export DESKTOP="${DESKTOP:-/usr/share/applications/emerald-legacy-launcher.desktop}"
+export ICON="${ICON:-/usr/share/icons/hicolor/128x128/apps/emerald-legacy-launcher.png}"
 export DEPLOY_OPENGL=1
 rm -rf AppDir dist appinfo
 wget --retry-connrefused --tries=30 "$DEBLOATED_PKGS" -O ./get-debloated-pkgs
 wget --retry-connrefused --tries=30 "$SHARUN" -O ./quick-sharun
 chmod +x ./quick-sharun ./get-debloated-pkgs
 ./get-debloated-pkgs --add-common --prefer-nano
-./quick-sharun \
-        /usr/bin/emerald-legacy-launcher \
-        /usr/lib/libayatana-appindicator*.so*
+./quick-sharun /usr/bin/emerald-legacy-launcher
 
-mkdir -p "AppDir/usr/lib"
-cp -r "/usr/lib/LCE Emerald Launcher" "AppDir/usr/lib/"
 ./quick-sharun --make-appimage
 mkdir -p ./dist
 mv -v ./*.AppImage* ./dist
