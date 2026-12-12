@@ -1,11 +1,10 @@
 #pragma once
 #include <filesystem>
-#include <string>
 #include <string_view>
 namespace emerald::core::embedded {
 struct RawFile {
   const char *path;
-  const char *data;
+  const unsigned char *data;
   unsigned long long size;
 };
 namespace detail {

@@ -3,50 +3,16 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
 namespace fs = std::filesystem;
 namespace {
-constexpr std::size_t kChunk = 6000;
 struct Asset {
   std::string logical_path;
   std::vector<unsigned char> bytes;
 };
-
-std::string base64_encode(const std::vector<unsigned char> &data) {
-  static constexpr char kAlphabet[] =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  std::string out;
-  out.reserve(((data.size() + 2) / 3) * 4);
-  std::size_t i = 0;
-  for (; i + 3 <= data.size(); i += 3) {
-    const std::uint32_t triple =
-        (static_cast<std::uint32_t>(data[i]) << 16) |
-        (static_cast<std::uint32_t>(data[i + 1]) << 8) |
-        static_cast<std::uint32_t>(data[i + 2]);
-    out.push_back(kAlphabet[(triple >> 18) & 0x3F]);
-    out.push_back(kAlphabet[(triple >> 12) & 0x3F]);
-    out.push_back(kAlphabet[(triple >> 6) & 0x3F]);
-    out.push_back(kAlphabet[triple & 0x3F]);
-  }
-  const std::size_t remaining = data.size() - i;
-  if (remaining == 1) {
-    const std::uint32_t triple = static_cast<std::uint32_t>(data[i]) << 16;
-    out.push_back(kAlphabet[(triple >> 18) & 0x3F]);
-    out.push_back(kAlphabet[(triple >> 12) & 0x3F]);
-    out.push_back('=');
-    out.push_back('=');
-  } else if (remaining == 2) {
-    const std::uint32_t triple = (static_cast<std::uint32_t>(data[i]) << 16) |
-                                 (static_cast<std::uint32_t>(data[i + 1]) << 8);
-    out.push_back(kAlphabet[(triple >> 18) & 0x3F]);
-    out.push_back(kAlphabet[(triple >> 12) & 0x3F]);
-    out.push_back(kAlphabet[(triple >> 6) & 0x3F]);
-    out.push_back('=');
-  }
-  return out;
-}
 
 std::string escape(const std::string &text) {
   std::string out;
@@ -149,21 +115,41 @@ int main(int argc, char **argv) {
   out << "#include \"Core/EmbeddedAssets.hpp\"\n\n";
   out << "namespace emerald::core::embedded::detail {\n\n";
   out << "const char kBuildId[] = \"" << build_id << "\";\n\n";
-  out << "const unsigned long long kFileCount = " << assets.size() << ";\n\n";
-  out << "const RawFile kFiles[] = {\n";
-  for (const Asset &asset : assets) {
-    const std::string encoded = base64_encode(asset.bytes);
-    out << "  {\"" << escape(asset.logical_path) << "\",\n";
-    if (encoded.empty()) {
-      out << "   \"\"";
-    } else {
-      for (std::size_t offset = 0; offset < encoded.size(); offset += kChunk) {
-        out << "   \"" << encoded.substr(offset, kChunk) << "\"\n";
+  for (std::size_t index = 0; index < assets.size(); ++index) {
+    const Asset &asset = assets[index];
+    out << "static const unsigned char d" << index << "[] = {";
+    if (!asset.bytes.empty()) {
+      out << "\n";
+      for (std::size_t i = 0; i < asset.bytes.size(); ++i) {
+        if (i % 16 == 0) {
+          out << " ";
+        }
+        out << "0x" << std::hex << std::setw(2) << std::setfill('0')
+            << static_cast<unsigned int>(asset.bytes[i]) << std::dec;
+        if (i + 1 != asset.bytes.size()) {
+          out << ",";
+        }
+        if (i % 16 == 15 || i + 1 == asset.bytes.size()) {
+          out << "\n";
+        }
       }
     }
-    out << "   , " << asset.bytes.size() << "},\n";
+    out << "};\n";
   }
-  out << "};\n\n}\n";
+
+  out << "const unsigned long long kFileCount = " << assets.size() << ";\n\n";
+  out << "const RawFile kFiles[] = {\n";
+  for (std::size_t index = 0; index < assets.size(); ++index) {
+    const Asset &asset = assets[index];
+    out << "  {\"" << escape(asset.logical_path) << "\", ";
+    if (asset.bytes.empty()) {
+      out << "nullptr";
+    } else {
+      out << "d" << index;
+    }
+    out << ", " << asset.bytes.size() << "ull},\n";
+  }
+  out << "};\n\n} // namespace emerald::core::embedded::detail\n";
   out.close();
   std::cout << "embed: " << assets.size() << " files, build " << build_id
             << "\n";
