@@ -187,14 +187,14 @@ std::vector<std::string> DownloadManager::active_ids() const {
   return ids;
 }
 
-std::vector<std::string> DownloadManager::known_ids() const {
+std::vector<DownloadInfo> DownloadManager::snapshots() const {
   std::lock_guard<std::mutex> lock(mutex_);
-  std::vector<std::string> ids;
-  ids.reserve(jobs_.size());
+  std::vector<DownloadInfo> result;
+  result.reserve(jobs_.size());
   for (const auto &[id, job] : jobs_) {
-    ids.push_back(id);
+    result.push_back(DownloadInfo{id, job->snapshot});
   }
-  return ids;
+  return result;
 }
 
 void DownloadManager::track_external(const std::string &instance_id,

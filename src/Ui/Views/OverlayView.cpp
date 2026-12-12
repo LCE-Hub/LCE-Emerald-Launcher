@@ -1,4 +1,6 @@
 #include "Ui/Views/OverlayView.hpp"
+#include "Config/ConfigStore.hpp"
+#include "Instances/DownloadManager.hpp"
 #include "Ui/EditionResolver.hpp"
 #include "lazuli/I18n.hpp"
 #include <algorithm>
@@ -59,14 +61,17 @@ Json OverlayView::data(const UiServices &services) const {
   };
 
   if (services.downloads != nullptr) {
-    for (const std::string &id : services.downloads->active_ids()) {
-      const instances::DownloadSnapshot snapshot =
-          services.downloads->snapshot(id);
+    for (const instances::DownloadInfo &info :
+         services.downloads->snapshots()) {
+      if (!info.snapshot.active()) {
+        continue;
+      }
+      const std::string &id = info.instance_id;
       std::optional<instances::Edition> edition;
       if (services.config != nullptr) {
         edition = find_config_edition(services.config->data(), id);
       }
-      const double percent = std::clamp(snapshot.percent, 0.0, 100.0);
+      const double percent = std::clamp(info.snapshot.percent, 0.0, 100.0);
       const int shown = static_cast<int>(std::floor(percent));
       const std::string name =
           edition.has_value()

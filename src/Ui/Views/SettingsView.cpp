@@ -1,5 +1,7 @@
 #include "Ui/Views/SettingsView.hpp"
 #include "Audio/AudioEngine.hpp"
+#include "Config/ConfigStore.hpp"
+#include "Launch/LaunchService.hpp"
 #include "Core/Log.hpp"
 #include "Instances/Editions.hpp"
 #include "Instances/Runners.hpp"

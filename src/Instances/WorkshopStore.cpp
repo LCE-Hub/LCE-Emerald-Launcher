@@ -253,6 +253,16 @@ WorkshopCatalog WorkshopStore::catalog() const {
   return catalog_;
 }
 
+std::shared_ptr<const WorkshopCatalog> WorkshopStore::catalog_snapshot() const {
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (catalog_snapshot_ == nullptr ||
+      catalog_snapshot_revision_ != catalog_revision_) {
+    catalog_snapshot_ = std::make_shared<const WorkshopCatalog>(catalog_);
+    catalog_snapshot_revision_ = catalog_revision_;
+  }
+  return catalog_snapshot_;
+}
+
 std::vector<InstalledPackageEntry> WorkshopStore::installed() const {
   std::lock_guard<std::mutex> lock(mutex_);
   return installed_;
@@ -445,6 +455,7 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
     catalog_.versions = local.versions;
     catalog_.servers = local.servers;
     ++revision_;
+    ++catalog_revision_;
   }
 
   const auto sync_thumbnail = [&](std::vector<WorkshopPackage> &stored_list,
@@ -457,6 +468,7 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
       }
     }
     ++revision_;
+    ++catalog_revision_;
   };
 
   for (const WorkshopPackage &package : local.packages) {

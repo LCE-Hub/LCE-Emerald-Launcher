@@ -22,6 +22,7 @@
 #include "Ui/EditionResolver.hpp"
 #include "Platform/AndroidBridge.hpp"
 #include <SDL3/SDL.h>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
@@ -708,36 +709,40 @@ void Application::render() {
     skins::sync_skin_pck(config_.data(), public_root_,
                          core::app_data_dir() / "Skin.pck");
   }
-  if (downloads_.revision() != download_revision_) {
-    download_revision_ = downloads_.revision();
+  const std::uint64_t download_revision = downloads_.revision();
+  if (download_revision != download_revision_) {
+    download_revision_ = download_revision;
+    download_snapshots_ = downloads_.snapshots();
     ui_->invalidate();
-  }
-  for (const std::string &id : downloads_.known_ids()) {
-    const instances::DownloadSnapshot snapshot = downloads_.snapshot(id);
-    auto found = download_states_.find(id);
-    const instances::DownloadState previous =
-        found == download_states_.end() ? instances::DownloadState::idle
-                                        : found->second;
-    if (snapshot.state != previous) {
-      if (snapshot.state == instances::DownloadState::failed &&
+    for (const instances::DownloadInfo &info : download_snapshots_) {
+      const auto found = download_states_.find(info.instance_id);
+      const instances::DownloadState previous =
+          found == download_states_.end() ? instances::DownloadState::idle
+                                          : found->second;
+      if (info.snapshot.state == previous) {
+        continue;
+      }
+      if (info.snapshot.state == instances::DownloadState::failed &&
           previous != instances::DownloadState::failed) {
-        ui_->push_toast("", snapshot.message.empty()
-                              ? "Failed to download " + id
-                              : snapshot.message,
+        ui_->push_toast("", info.snapshot.message.empty()
+                              ? "Failed to download " + info.instance_id
+                              : info.snapshot.message,
                         lazuli::ToastVariant::Error);
       }
-      if (snapshot.state == instances::DownloadState::finished) {
-        update_checker_.clear_update(id);
+      if (info.snapshot.state == instances::DownloadState::finished) {
+        update_checker_.clear_update(info.instance_id);
       }
       if (found != download_states_.end()) {
-        found->second = snapshot.state;
+        found->second = info.snapshot.state;
       } else {
-        download_states_.emplace(id, snapshot.state);
+        download_states_.emplace(info.instance_id, info.snapshot.state);
       }
     }
   }
   launch_.poll();
-  {
+  const auto discord_now = std::chrono::steady_clock::now();
+  if (discord_now - discord_last_update_ >= std::chrono::milliseconds(500)) {
+    discord_last_update_ = discord_now;
     integrations::DiscordState drpc;
     drpc.enabled = config_.data().rpc_enabled.value_or(true);
     const launch::LaunchSnapshot snap = launch_.snapshot();
@@ -754,17 +759,26 @@ void Application::render() {
         drpc.joined_clients = lce_online_.relay().hosted_clients();
       }
     }
-    const std::vector<std::string> active_downloads = downloads_.active_ids();
-    drpc.downloading_count = static_cast<int>(active_downloads.size());
-    if (!active_downloads.empty()) {
-      const std::string &first = active_downloads.front();
-      drpc.downloading_id = first;
-      drpc.download_percent =
-          static_cast<int>(downloads_.snapshot(first).percent);
-      if (const auto edition = ui::find_config_edition(config_.data(), first)) {
+    const instances::DownloadInfo *first_active = nullptr;
+    int downloading_count = 0;
+    for (const instances::DownloadInfo &info : download_snapshots_) {
+      if (!info.snapshot.active()) {
+        continue;
+      }
+      ++downloading_count;
+      if (first_active == nullptr) {
+        first_active = &info;
+      }
+    }
+    drpc.downloading_count = downloading_count;
+    if (first_active != nullptr) {
+      drpc.downloading_id = first_active->instance_id;
+      drpc.download_percent = static_cast<int>(first_active->snapshot.percent);
+      if (const auto edition = ui::find_config_edition(
+              config_.data(), first_active->instance_id)) {
         drpc.downloading_name = edition->name;
-      } else if (first.rfind("runner_", 0) == 0) {
-        drpc.downloading_name = first.substr(7);
+      } else if (first_active->instance_id.rfind("runner_", 0) == 0) {
+        drpc.downloading_name = first_active->instance_id.substr(7);
       } else {
         drpc.downloading_name = "Game Files";
       }

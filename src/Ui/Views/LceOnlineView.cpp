@@ -1,5 +1,8 @@
 #include "Ui/Views/LceOnlineView.hpp"
+#include "Config/ConfigStore.hpp"
 #include "Instances/InstanceManager.hpp"
+#include "Launch/LaunchService.hpp"
+#include "Net/LceOnline.hpp"
 #include "Ui/EditionResolver.hpp"
 #include "lazuli/I18n.hpp"
 #include <algorithm>

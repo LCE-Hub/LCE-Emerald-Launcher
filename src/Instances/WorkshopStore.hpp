@@ -4,8 +4,10 @@
 #include "Net/HttpClient.hpp"
 #include <atomic>
 #include <condition_variable>
+#include <cstdint>
 #include <deque>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -83,6 +85,7 @@ public:
   void stop();
   std::uint64_t revision() const;
   WorkshopCatalog catalog() const;
+  std::shared_ptr<const WorkshopCatalog> catalog_snapshot() const;
   std::vector<InstalledPackageEntry> installed() const;
   WorkshopJobSnapshot job() const;
   bool enqueue_installs(const std::vector<WorkshopInstallStep> &steps);
@@ -100,12 +103,15 @@ private:
   void run_jobs();
   mutable std::mutex mutex_;
   WorkshopCatalog catalog_;
+  mutable std::shared_ptr<const WorkshopCatalog> catalog_snapshot_;
   std::vector<InstalledPackageEntry> installed_;
   WorkshopJobSnapshot job_;
   std::deque<WorkshopJobStep> queue_;
   std::vector<WorkshopJobStep> last_queue_;
   std::optional<config::CustomEdition> pending_edition_;
   std::uint64_t revision_ = 0;
+  std::uint64_t catalog_revision_ = 0;
+  mutable std::uint64_t catalog_snapshot_revision_ = 0;
   config::AppConfig job_config_;
   std::thread catalog_worker_;
   std::thread job_worker_;

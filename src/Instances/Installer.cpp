@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 #include <vector>
 #if !defined(_WIN32)
+#include <sys/types.h>
 #include <unistd.h>
 #endif
 namespace emerald::instances {
@@ -20,16 +21,36 @@ bool safe_path_within(const std::filesystem::path &base,
   std::error_code error;
   const std::filesystem::path resolved =
       std::filesystem::weakly_canonical(target, error);
-  const std::string root_str = root.string();
-  const std::string target_str = error ? target.string() : resolved.string();
+  if (error) {
+    return false;
+  }
+  std::string root_str = root.string();
+#if defined(_WIN32)
+  if (root_str.size() > 1 &&
+      (root_str.back() == '/' || root_str.back() == '\\')) {
+    root_str.pop_back();
+  }
+#else
+  if (root_str.size() > 1 && root_str.back() == '/') {
+    root_str.pop_back();
+  }
+#endif
+  const std::string target_str = resolved.string();
   if (target_str.size() < root_str.size()) {
     return false;
   }
   if (target_str.compare(0, root_str.size(), root_str) != 0) {
     return false;
   }
-  return target_str.size() == root_str.size() ||
-         target_str[root_str.size()] == '/';
+  if (target_str.size() == root_str.size()) {
+    return true;
+  }
+#if defined(_WIN32)
+  const char separator = target_str[root_str.size()];
+  return separator == '/' || separator == '\\';
+#else
+  return target_str[root_str.size()] == '/';
+#endif
 }
 
 void write_from_archive(struct archive *archive, struct archive_entry *entry,
@@ -44,6 +65,15 @@ void write_from_archive(struct archive *archive, struct archive_entry *entry,
   }
   while (archive_read_data_block(archive, &buffer, &size, &offset) ==
          ARCHIVE_OK) {
+#if defined(_WIN32)
+    if (_fseeki64(out, static_cast<__int64>(offset), SEEK_SET) != 0) {
+      break;
+    }
+#else
+    if (fseeko(out, static_cast<off_t>(offset), SEEK_SET) != 0) {
+      break;
+    }
+#endif
     const size_t written = std::fwrite(buffer, 1, size, out);
     if (written != size) {
       break;
@@ -166,10 +196,22 @@ bool extract_archive_strip(const std::filesystem::path &archive,
     if (archive_entry_filetype(entry) == AE_IFLNK) {
       const char *link = archive_entry_symlink(entry);
       if (link != nullptr) {
+        const std::filesystem::path link_path(link);
+        const std::filesystem::path resolved =
+            link_path.is_absolute() ? link_path
+                                    : target.parent_path() / link_path;
+        if (!safe_path_within(dest, resolved)) {
+          error = "Archive symlink escapes destination";
+          ok = false;
+          break;
+        }
         std::error_code link_error;
         std::filesystem::remove(target, link_error);
         std::filesystem::create_symlink(link, target, link_error);
       }
+      continue;
+    }
+    if (archive_entry_filetype(entry) != AE_IFREG) {
       continue;
     }
     core::ensure_directory(target.parent_path());

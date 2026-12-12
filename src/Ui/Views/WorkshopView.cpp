@@ -1,11 +1,15 @@
 #include "Ui/Views/WorkshopView.hpp"
+#include "Audio/AudioEngine.hpp"
+#include "Config/ConfigStore.hpp"
 #include "Instances/InstanceManager.hpp"
 #include "Instances/WorkshopStore.hpp"
 #include "Ui/EditionResolver.hpp"
 #include "lazuli/I18n.hpp"
 #include <algorithm>
 #include <cctype>
+#include <memory>
 #include <set>
+#include <unordered_map>
 #include <utility>
 namespace emerald::ui {
 namespace {
@@ -191,9 +195,24 @@ Json WorkshopView::data(const UiServices &services) const {
   if (services.workshop == nullptr) {
     return data;
   }
-  const instances::WorkshopCatalog catalog = services.workshop->catalog();
+  const std::shared_ptr<const instances::WorkshopCatalog> catalog_ptr =
+      services.workshop->catalog_snapshot();
+  const instances::WorkshopCatalog &catalog = *catalog_ptr;
   const std::vector<instances::InstalledPackageEntry> installed_entries =
       services.workshop->installed();
+  std::unordered_map<std::string,
+                     std::vector<const instances::InstalledPackageEntry *>>
+      installed_by_id;
+  installed_by_id.reserve(installed_entries.size());
+  for (const instances::InstalledPackageEntry &entry : installed_entries) {
+    installed_by_id[entry.package_id].push_back(&entry);
+  }
+  std::unordered_map<std::string, const instances::WorkshopPackage *>
+      packages_by_id;
+  packages_by_id.reserve(catalog.packages.size());
+  for (const instances::WorkshopPackage &package : catalog.packages) {
+    packages_by_id.emplace(package.id, &package);
+  }
   if (!catalog.loading && catalog.error.empty() &&
       pending_target_.has_value()) {
     const TargetMatch match =
@@ -297,22 +316,18 @@ Json WorkshopView::data(const UiServices &services) const {
     if (tab_ == "Server") {
       return false;
     }
-    return std::any_of(installed_entries.begin(), installed_entries.end(),
-                       [&](const instances::InstalledPackageEntry &entry) {
-                         return entry.package_id == package.id;
-                       });
+    return installed_by_id.find(package.id) != installed_by_id.end();
   };
   const auto has_update = [&](const instances::WorkshopPackage &package) {
     if (tab_ == "Versions" || tab_ == "Server") {
       return false;
     }
-    bool installed = false;
-    for (const instances::InstalledPackageEntry &entry : installed_entries) {
-      if (entry.package_id != package.id) {
-        continue;
-      }
-      installed = true;
-      if (entry.version != package.version) {
+    const auto found = installed_by_id.find(package.id);
+    if (found == installed_by_id.end()) {
+      return false;
+    }
+    for (const instances::InstalledPackageEntry *entry : found->second) {
+      if (entry->version != package.version) {
         return true;
       }
     }
@@ -322,17 +337,17 @@ Json WorkshopView::data(const UiServices &services) const {
       [&](const instances::WorkshopPackage &package) {
         std::vector<instances::InstalledPackageEntry> entries;
         if (tab_ == "Versions") {
-          const bool added = is_installed(package);
-          if (added) {
+          if (is_installed(package)) {
             entries.push_back(instances::InstalledPackageEntry{
                 package.id, package.id, package.version});
           }
           return entries;
         }
-        for (const instances::InstalledPackageEntry &entry :
-             installed_entries) {
-          if (entry.package_id == package.id) {
-            entries.push_back(entry);
+        const auto found = installed_by_id.find(package.id);
+        if (found != installed_by_id.end()) {
+          entries.reserve(found->second.size());
+          for (const instances::InstalledPackageEntry *entry : found->second) {
+            entries.push_back(*entry);
           }
         }
         return entries;
@@ -341,25 +356,28 @@ Json WorkshopView::data(const UiServices &services) const {
   const bool is_installed_tab = tab_ == "Installed";
   const bool is_search_tab = tab_ == "Search";
   const bool is_server_tab = tab_ == "Server";
-  std::vector<instances::WorkshopPackage> items;
+  std::vector<const instances::WorkshopPackage *> items;
   if (!catalog.loading && catalog.error.empty()) {
     if (is_installed_tab) {
+      items.reserve(catalog.packages.size());
       for (const instances::WorkshopPackage &package : catalog.packages) {
         if (is_installed(package)) {
-          items.push_back(package);
+          items.push_back(&package);
         }
       }
     } else if (is_search_tab) {
       if (!search_.empty()) {
+        items.reserve(catalog.packages.size());
         for (const instances::WorkshopPackage &package : catalog.packages) {
           if (matches_search(package, search_)) {
-            items.push_back(package);
+            items.push_back(&package);
           }
         }
       }
     } else {
       const std::vector<instances::WorkshopPackage> &source =
           list_for_tab(catalog, tab_);
+      items.reserve(source.size());
       for (const instances::WorkshopPackage &package : source) {
         if (!is_server_tab && tab_ != "Versions" &&
             !category_matches(package, tab_)) {
@@ -372,7 +390,7 @@ Json WorkshopView::data(const UiServices &services) const {
         if (!search_.empty() && !matches_search(package, search_)) {
           continue;
         }
-        items.push_back(package);
+        items.push_back(&package);
       }
     }
   }
@@ -390,20 +408,20 @@ Json WorkshopView::data(const UiServices &services) const {
   }();
 
   Json items_json = Json::array();
-  for (const instances::WorkshopPackage &package : items) {
+  for (const instances::WorkshopPackage *package : items) {
     Json item = Json::object();
-    item["id"] = package.id;
-    item["name"] = package.name;
-    item["author"] = package.author;
-    item["version"] = package.version;
-    item["desc"] = clamp_text(package.description, kDescriptionClamp);
-    item["thumb"] = package.thumbnail_data;
-    item["hasThumb"] = !package.thumbnail_data.empty();
-    item["noThumb"] = package.thumbnail_data.empty();
-    item["badge"] = package.category.empty() ? std::string()
-                                             : package.category.front();
-    const bool installed = is_installed(package);
-    const bool update = has_update(package);
+    item["id"] = package->id;
+    item["name"] = package->name;
+    item["author"] = package->author;
+    item["version"] = package->version;
+    item["desc"] = clamp_text(package->description, kDescriptionClamp);
+    item["thumb"] = package->thumbnail_data;
+    item["hasThumb"] = !package->thumbnail_data.empty();
+    item["noThumb"] = package->thumbnail_data.empty();
+    item["badge"] = package->category.empty() ? std::string()
+                                              : package->category.front();
+    const bool installed = is_installed(*package);
+    const bool update = has_update(*package);
     item["installed"] = installed;
     item["notInstalled"] = !installed;
     item["update"] = update;
@@ -417,8 +435,8 @@ Json WorkshopView::data(const UiServices &services) const {
         translate(services, "workshop.update", "Update");
     item["noImageLabel"] =
         translate(services, "workshop.noImage", "No Image");
-    item["action"] = "workshop.open:" + package.id;
-    item["cardId"] = "workshop-card-" + package.id;
+    item["action"] = "workshop.open:" + package->id;
+    item["cardId"] = "workshop-card-" + package->id;
     items_json.push_back(std::move(item));
   }
   data["items"] = items_json;
@@ -427,8 +445,8 @@ Json WorkshopView::data(const UiServices &services) const {
   Json rows = Json::array();
   Json current_row = Json::object();
   std::size_t col = 0;
-  for (const Json &item : items_json) {
-    current_row["c" + std::to_string(col)] = item;
+  for (Json &item : items_json) {
+    current_row["c" + std::to_string(col)] = std::move(item);
     current_row["has" + std::to_string(col)] = true;
     ++col;
     if (col == kColumns) {
@@ -482,8 +500,8 @@ Json WorkshopView::data(const UiServices &services) const {
   }
   const int installed_count = static_cast<int>(std::count_if(
       items.begin(), items.end(),
-      [&](const instances::WorkshopPackage &package) {
-        return is_installed(package);
+      [&](const instances::WorkshopPackage *package) {
+        return is_installed(*package);
       }));
   data["showBulkActions"] =
       is_installed_tab && !items.empty() && search_.empty();
@@ -637,18 +655,11 @@ Json WorkshopView::data(const UiServices &services) const {
     Json unresolved = Json::array();
     bool has_unresolved_deps = false;
     for (const std::string &dependency_id : selected->dependencies) {
-      const instances::WorkshopPackage *dependency = nullptr;
-      for (const instances::WorkshopPackage &package : catalog.packages) {
-        if (package.id == dependency_id) {
-          dependency = &package;
-          break;
-        }
-      }
+      const auto found = packages_by_id.find(dependency_id);
+      const instances::WorkshopPackage *dependency =
+          found == packages_by_id.end() ? nullptr : found->second;
       const bool dependency_installed =
-          std::any_of(installed_entries.begin(), installed_entries.end(),
-                      [&](const instances::InstalledPackageEntry &entry) {
-                        return entry.package_id == dependency_id;
-                      });
+          installed_by_id.find(dependency_id) != installed_by_id.end();
       if (!dependency_installed) {
         has_unresolved_deps = true;
         Json missing = Json::object();
@@ -681,10 +692,10 @@ Json WorkshopView::data(const UiServices &services) const {
     modal["hasDependencies"] = !selected->dependencies.empty();
     modal["hasUnresolvedDeps"] = has_unresolved_deps;
     Json required = Json::array();
+    const std::vector<instances::Edition> editions =
+        resolve_config_editions(config);
     for (const std::string &version_id : selected->required_versions) {
       std::string display_name;
-      const std::vector<instances::Edition> editions =
-          resolve_config_editions(config);
       for (const instances::Edition &edition : editions) {
         if (edition.id == version_id) {
           display_name = edition.name;
@@ -890,8 +901,10 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
   const std::string action(name);
   const std::vector<std::string> parts = split_action(action);
   const std::string &verb = parts[0];
+  const std::shared_ptr<const instances::WorkshopCatalog> catalog_ptr =
+      services.workshop->catalog_snapshot();
+  const instances::WorkshopCatalog &catalog = *catalog_ptr;
   const auto confirm_install = [&]() {
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     const instances::WorkshopPackage *selected = nullptr;
     for (const instances::WorkshopPackage &package : catalog.packages) {
       if (package.id == selected_id_) {
@@ -967,7 +980,6 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
       return;
     }
     std::string label = selected_id_;
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     for (const instances::WorkshopPackage &package : catalog.packages) {
       if (package.id == selected_id_) {
         label = package.name;
@@ -1065,7 +1077,6 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "workshop.install.open") {
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     const std::vector<instances::InstalledPackageEntry> installed_entries =
         services.workshop->installed();
     const instances::WorkshopPackage *selected = nullptr;
@@ -1170,7 +1181,6 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "workshop.server.toggle" && parts.size() >= 2) {
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     const instances::WorkshopPackage *selected = nullptr;
     for (const instances::WorkshopPackage &package : catalog.servers) {
       if (package.id == parts[1]) {
@@ -1200,47 +1210,37 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (action == "workshop.updateAll" || action == "workshop.reinstallAll") {
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     const std::vector<instances::InstalledPackageEntry> installed_entries =
         services.workshop->installed();
+    std::unordered_map<std::string,
+                       std::vector<const instances::InstalledPackageEntry *>>
+        installed_by_id;
+    installed_by_id.reserve(installed_entries.size());
+    for (const instances::InstalledPackageEntry &entry : installed_entries) {
+      installed_by_id[entry.package_id].push_back(&entry);
+    }
+    const bool update_all = action == "workshop.updateAll";
     std::vector<instances::WorkshopInstallStep> steps;
+    steps.reserve(installed_entries.size());
     for (const instances::WorkshopPackage &package : catalog.packages) {
       if (package.zips.empty()) {
         continue;
       }
-      if (action == "workshop.updateAll") {
-        bool installed = false;
-        bool update = false;
-        for (const instances::InstalledPackageEntry &entry :
-             installed_entries) {
-          if (entry.package_id != package.id) {
-            continue;
-          }
-          installed = true;
-          if (entry.version != package.version) {
-            update = true;
-          }
-        }
-        if (!installed || !update) {
-          continue;
-        }
-      } else {
-        const bool installed = std::any_of(
-            installed_entries.begin(), installed_entries.end(),
-            [&](const instances::InstalledPackageEntry &entry) {
-              return entry.package_id == package.id;
-            });
-        if (!installed) {
-          continue;
-        }
+      const auto found = installed_by_id.find(package.id);
+      if (found == installed_by_id.end()) {
+        continue;
       }
-      for (const instances::InstalledPackageEntry &entry : installed_entries) {
-        if (entry.package_id != package.id) {
-          continue;
-        }
+      if (update_all &&
+          std::none_of(found->second.begin(), found->second.end(),
+                       [&](const instances::InstalledPackageEntry *entry) {
+                         return entry->version != package.version;
+                       })) {
+        continue;
+      }
+      for (const instances::InstalledPackageEntry *entry : found->second) {
         instances::WorkshopInstallStep step;
         step.package_id = package.id;
-        step.instance_id = entry.instance_id;
+        step.instance_id = entry->instance_id;
         step.zips = package.zips;
         step.version = package.version;
         step.label = package.name;
@@ -1253,7 +1253,6 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (action == "workshop.version.add") {
-    const instances::WorkshopCatalog catalog = services.workshop->catalog();
     for (const instances::WorkshopPackage &package : catalog.versions) {
       if (package.id != selected_id_) {
         continue;

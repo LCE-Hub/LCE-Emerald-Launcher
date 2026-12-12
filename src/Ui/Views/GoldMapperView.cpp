@@ -1,6 +1,7 @@
 #include "Ui/Views/GoldMapperView.hpp"
 #include "Audio/AudioEngine.hpp"
 #include "Config/ConfigSchema.hpp"
+#include "Config/ConfigStore.hpp"
 #include "Core/Log.hpp"
 #include "Launch/GoldMapper.hpp"
 #include "lazuli/I18n.hpp"

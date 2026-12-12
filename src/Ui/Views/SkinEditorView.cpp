@@ -1,5 +1,6 @@
 #include "Ui/Views/SkinEditorView.hpp"
 #include "Audio/AudioEngine.hpp"
+#include "Config/ConfigStore.hpp"
 #include "Skins/SkinUiState.hpp"
 #include "lazuli/I18n.hpp"
 #include <algorithm>

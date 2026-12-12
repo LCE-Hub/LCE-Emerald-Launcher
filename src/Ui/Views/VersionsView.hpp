@@ -1,4 +1,5 @@
 #pragma once
+#include "Config/ConfigSchema.hpp"
 #include "Ui/View.hpp"
 #include <cstdint>
 #include <memory>

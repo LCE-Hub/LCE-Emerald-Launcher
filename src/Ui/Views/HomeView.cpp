@@ -1,4 +1,6 @@
 #include "Ui/Views/HomeView.hpp"
+#include "Config/ConfigStore.hpp"
+#include "Launch/LaunchService.hpp"
 #include "Core/Log.hpp"
 #include "Instances/InstanceManager.hpp"
 #include "Launch/Servers.hpp"

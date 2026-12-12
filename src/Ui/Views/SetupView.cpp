@@ -1,4 +1,7 @@
 #include "Ui/Views/SetupView.hpp"
+#include "Audio/AudioEngine.hpp"
+#include "Config/ConfigStore.hpp"
+#include "Launch/LaunchService.hpp"
 #include "Instances/Runners.hpp"
 #include "Launch/MacosRuntime.hpp"
 #include "Platform/Platform.hpp"

@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 namespace emerald::instances {
 enum class DownloadState {
   idle,
@@ -23,6 +24,11 @@ struct DownloadSnapshot {
   int retry_attempt = 0;
   std::string message;
   bool active() const { return state == DownloadState::running; }
+};
+
+struct DownloadInfo {
+  std::string instance_id;
+  DownloadSnapshot snapshot;
 };
 
 struct DownloadRequest {
@@ -48,7 +54,7 @@ public:
   DownloadSnapshot snapshot(const std::string &instance_id) const;
   bool is_active(const std::string &instance_id) const;
   std::vector<std::string> active_ids() const;
-  std::vector<std::string> known_ids() const;
+  std::vector<DownloadInfo> snapshots() const;
   uint64_t revision() const;
   void shutdown();
   void track_external(const std::string &instance_id, bool active,

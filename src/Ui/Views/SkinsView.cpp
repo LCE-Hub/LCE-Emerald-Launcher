@@ -1,6 +1,7 @@
 #include "Ui/Views/SkinsView.hpp"
 #include "Audio/AudioEngine.hpp"
 #include "Config/ConfigSchema.hpp"
+#include "Config/ConfigStore.hpp"
 #include "Skins/SkinAssets.hpp"
 #include "Skins/SkinFetch.hpp"
 #include "Skins/SkinLibrary.hpp"

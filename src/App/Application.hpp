@@ -13,6 +13,7 @@
 #include "Ui/View.hpp"
 #include "lazuli/UiSystem.hpp"
 #include <SDL3/SDL_events.h>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <map>
@@ -91,5 +92,7 @@ private:
   uint64_t workshop_revision_ = 0;
   std::filesystem::path public_root_;
   std::map<std::string, instances::DownloadState> download_states_;
+  std::vector<instances::DownloadInfo> download_snapshots_;
+  std::chrono::steady_clock::time_point discord_last_update_{};
 };
 } // namespace emerald::app

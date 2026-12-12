@@ -10,8 +10,10 @@
 #include <windows.h>
 #include <shellapi.h>
 #else
+#include <cerrno>
 #include <csignal>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #endif
 namespace emerald::platform {
@@ -170,15 +172,25 @@ void kill_process_tree(const std::filesystem::path &instance_dir) {
 #if !defined(__ANDROID__)
 bool open_path(const std::filesystem::path &path) {
   const std::string text = path.string();
-  if (fork() == 0) {
-    setsid();
+  const pid_t child = fork();
+  if (child == 0) {
+    if (fork() == 0) {
+      setsid();
 #if defined(__APPLE__)
-    execlp("open", "open", text.c_str(), static_cast<char *>(nullptr));
+      execlp("open", "open", text.c_str(), static_cast<char *>(nullptr));
 #else
-    execlp("xdg-open", "xdg-open", text.c_str(), static_cast<char *>(nullptr));
+      execlp("xdg-open", "xdg-open", text.c_str(), static_cast<char *>(nullptr));
 #endif
-    //neo: TODO: windows
-    _exit(127);
+      //neo: TODO: windows
+      _exit(127);
+    }
+    _exit(0);
+  }
+  if (child < 0) {
+    return false;
+  }
+  int status = 0;
+  while (waitpid(child, &status, 0) < 0 && errno == EINTR) {
   }
   return true;
 }

@@ -11,6 +11,8 @@
 #include <ctime>
 #include <filesystem>
 #include <system_error>
+#include <unordered_map>
+#include <unordered_set>
 namespace emerald::ui {
 namespace {
 std::string format_date(std::uint64_t timestamp) {
@@ -160,33 +162,21 @@ void ScreenshotsView::refresh(const UiServices &services) const {
               return a.name < b.name;
             });
 
+  std::unordered_set<std::string> seen_paths;
+  seen_paths.reserve(screenshots_.size());
   std::vector<ScreenshotEntry> deduped;
   deduped.reserve(screenshots_.size());
   for (ScreenshotEntry &entry : screenshots_) {
-    bool seen = false;
-    for (const ScreenshotEntry &existing : deduped) {
-      if (existing.path == entry.path) {
-        seen = true;
-        break;
-      }
+    if (!seen_paths.insert(entry.path).second) {
+      continue;
     }
-    if (!seen) {
-      deduped.push_back(std::move(entry));
-    }
+    deduped.push_back(std::move(entry));
   }
   screenshots_ = std::move(deduped);
-  if (!selected_path_.empty()) {
-    bool found = false;
-    for (const ScreenshotEntry &entry : screenshots_) {
-      if (entry.path == selected_path_) {
-        found = true;
-        break;
-      }
-    }
-    if (!found) {
-      selected_path_.clear();
-      delete_confirm_ = false;
-    }
+  if (!selected_path_.empty() &&
+      !seen_paths.contains(selected_path_)) {
+    selected_path_.clear();
+    delete_confirm_ = false;
   }
   loaded_ = true;
 }
@@ -233,13 +223,25 @@ Json ScreenshotsView::data(const UiServices &services) const {
     column = 0;
   };
 
+  std::unordered_map<std::string, std::string> logo_cache;
+  const auto logo_for = [&](const std::string &instance_id)
+      -> const std::string & {
+    const auto found = logo_cache.find(instance_id);
+    if (found != logo_cache.end()) {
+      return found->second;
+    }
+    return logo_cache.emplace(instance_id,
+                              edition_logo(instance_id, services))
+        .first->second;
+  };
+
   for (const ScreenshotEntry &entry : screenshots_) {
     Json item = Json::object();
     item["path"] = entry.path;
     item["name"] = entry.name;
     item["date"] = format_date(entry.date);
     item["action"] = "screenshots.select:" + entry.path;
-    const std::string logo = edition_logo(entry.instance_id, services);
+    const std::string &logo = logo_for(entry.instance_id);
     item["hasLogo"] = !logo.empty();
     item["logo"] = logo;
     const std::string key = "c" + std::to_string(column);
@@ -275,8 +277,9 @@ Json ScreenshotsView::data(const UiServices &services) const {
       selected["path"] = entry.path;
       selected["name"] = entry.name;
       selected["date"] = date_label;
-      selected["logo"] = edition_logo(entry.instance_id, services);
-      selected["hasLogo"] = !edition_logo(entry.instance_id, services).empty();
+      const std::string &logo = logo_for(entry.instance_id);
+      selected["logo"] = logo;
+      selected["hasLogo"] = !logo.empty();
       break;
     }
   }

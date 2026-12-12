@@ -1,18 +1,28 @@
 #pragma once
-#include "Audio/AudioEngine.hpp"
-#include "Config/ConfigStore.hpp"
-#include "Instances/DownloadManager.hpp"
-#include "Instances/WorkshopStore.hpp"
-#include "Launch/LaunchService.hpp"
-#include "Net/LceOnline.hpp"
-#include "Playtime/PlaytimeStore.hpp"
 #include "Ui/Compat.hpp"
 #include <filesystem>
 #include <functional>
 #include <string>
 #include <string_view>
+namespace emerald::audio {
+class AudioEngine;
+}
+namespace emerald::config {
+class ConfigStore;
+}
 namespace emerald::instances {
+class DownloadManager;
 class UpdateChecker;
+class WorkshopStore;
+}
+namespace emerald::launch {
+class LaunchService;
+}
+namespace emerald::lce {
+class LceOnlineService;
+}
+namespace emerald::playtime {
+class PlaytimeStore;
 }
 namespace emerald::ui {
 struct UiServices {
