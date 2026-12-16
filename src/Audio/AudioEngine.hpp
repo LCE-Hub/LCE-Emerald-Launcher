@@ -32,6 +32,10 @@ public:
   bool music_paused() const;
   bool music_playing() const;
   std::string current_track_name() const;
+  bool play_music_file(const std::filesystem::path &path);
+  void stop_music_file();
+  bool music_file_active() const;
+  void restart_music_file();
   void update();
 
 private:

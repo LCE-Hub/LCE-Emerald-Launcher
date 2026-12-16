@@ -25,12 +25,15 @@ struct AudioEngine::Impl {
   ma_sound_group music_group{};
   ma_sound_group sfx_group{};
   ma_sound music{};
+  ma_sound file_music{};
   std::filesystem::path assets_root;
   std::atomic<bool> track_finished{false};
   bool engine_ready = false;
   bool music_group_ready = false;
   bool sfx_group_ready = false;
   bool music_loaded = false;
+  bool file_music_loaded = false;
+  bool file_music_active = false;
   bool started = false;
   bool paused = false;
   std::size_t track = 0;
@@ -49,6 +52,16 @@ struct AudioEngine::Impl {
     ma_sound_stop(&music);
     ma_sound_uninit(&music);
     music_loaded = false;
+  }
+
+  void unload_file_music() {
+    if (!file_music_loaded) {
+      return;
+    }
+    ma_sound_stop(&file_music);
+    ma_sound_uninit(&file_music);
+    file_music_loaded = false;
+    file_music_active = false;
   }
 
   bool play_track(std::size_t index, bool fade) {
@@ -110,6 +123,7 @@ void AudioEngine::shutdown() {
   if (impl_ == nullptr) {
     return;
   }
+  impl_->unload_file_music();
   impl_->unload_music();
   if (impl_->music_group_ready) {
     ma_sound_group_uninit(&impl_->music_group);
@@ -234,6 +248,43 @@ std::string AudioEngine::current_track_name() const {
     return {};
   }
   return std::filesystem::path(kMusicTracks[impl_->track]).stem().string();
+}
+
+bool AudioEngine::play_music_file(const std::filesystem::path &path) {
+  if (!impl_->engine_ready) {
+    return false;
+  }
+  impl_->unload_file_music();
+  const ma_uint32 flags = MA_SOUND_FLAG_STREAM |
+                          MA_SOUND_FLAG_NO_SPATIALIZATION |
+                          MA_SOUND_FLAG_NO_PITCH;
+  const ma_result result = ma_sound_init_from_file(
+      &impl_->engine, path.string().c_str(), flags, nullptr, nullptr,
+      &impl_->file_music);
+  if (result != MA_SUCCESS) {
+    core::warn(std::string{"audio: failed to load "} + path.string() + " (" +
+               ma_result_description(result) + ")");
+    return false;
+  }
+  ma_sound_set_looping(&impl_->file_music, MA_TRUE);
+  ma_sound_set_volume(&impl_->file_music, 0.6F);
+  ma_sound_start(&impl_->file_music);
+  impl_->file_music_loaded = true;
+  impl_->file_music_active = true;
+  return true;
+}
+
+void AudioEngine::stop_music_file() { impl_->unload_file_music(); }
+bool AudioEngine::music_file_active() const {
+  return impl_->file_music_active;
+}
+
+void AudioEngine::restart_music_file() {
+  if (!impl_->file_music_loaded) {
+    return;
+  }
+  ma_sound_seek_to_pcm_frame(&impl_->file_music, 0);
+  ma_sound_start(&impl_->file_music);
 }
 
 void AudioEngine::update() {

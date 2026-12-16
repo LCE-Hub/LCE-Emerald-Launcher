@@ -35,6 +35,8 @@ set(EMERALD_CORE_SOURCES
     Core/Fs.cpp
     Core/Log.cpp
     Core/Paths.cpp
+    bad1/bad1.cpp
+    bad1/BadApplePlayer.cpp
     Config/ConfigSchema.cpp
     Config/ConfigStore.cpp
     Platform/Platform.cpp
@@ -96,10 +98,12 @@ if(WIN32)
 else()
     target_link_libraries(emerald_core PRIVATE SQLite::SQLite3)
 endif()
+find_package(ZLIB REQUIRED)
 target_link_libraries(emerald_core
     PRIVATE
         CURL::libcurl
         PkgConfig::EMERALD_ARCHIVE
+        ZLIB::ZLIB
 )
 if(WIN32)
     target_link_libraries(emerald_core PUBLIC ws2_32)

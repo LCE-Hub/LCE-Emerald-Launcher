@@ -11,6 +11,7 @@
 #include "Integrations/DiscordRpc.hpp"
 #include "Ui/ClickVfx.hpp"
 #include "Ui/View.hpp"
+#include "bad1/BadApplePlayer.hpp"
 #include "lazuli/UiSystem.hpp"
 #include <SDL3/SDL_events.h>
 #include <chrono>
@@ -82,6 +83,8 @@ private:
   std::vector<SDL_Gamepad *> gamepads_;
   integrations::DiscordRpc discord_;
   audio::AudioEngine audio_;
+  badapple::Player badapple_;
+  std::string last_username_;
   bool window_visible_ = true;
   uint64_t download_revision_ = 0;
   uint64_t launch_revision_ = 0;

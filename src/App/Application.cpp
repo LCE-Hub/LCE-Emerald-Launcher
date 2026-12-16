@@ -250,6 +250,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   });
   core::info(std::string{"  - app data dir: "} + core::app_data_dir().string());
   config_.load();
+  last_username_ = config_.data().username;
   core::info(std::string{"  - username: "} + config_.data().username);
   state_.load();
   const migration::MigrationReport report =
@@ -317,6 +318,9 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   });
   ui_->set_overlay_hook([this](lazuli::SdlRenderer &renderer, double now) {
     click_vfx_.draw(renderer, now);
+    if (badapple_.active()) {
+      badapple_.draw(renderer_);
+    }
   });
   ui_->set_sounds(lazuli::UiSounds{
       .press = [this] { audio_.play_press(); },
@@ -550,6 +554,18 @@ void Application::handle_event(const SDL_Event &event) {
     return;
   }
 #endif
+  if (badapple_.active()) {
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+      badapple_.stop(renderer_);
+      audio_.stop_music_file();
+      audio_.start_music();
+      return;
+    }
+    if (event.type == SDL_EVENT_QUIT) {
+      running_ = false;
+    }
+    return;
+  }
   switch (event.type) {
   case SDL_EVENT_QUIT:
     running_ = false;
@@ -852,6 +868,26 @@ void Application::render() {
   audio_.set_music_paused(launch_.snapshot().running || !window_visible_);
   audio_.update();
   click_vfx_.set_enabled(config_.data().vfx_enabled.value_or(true));
+  const std::string current_username = config_.data().username;
+  if (current_username != last_username_) {
+    if (current_username == "TOUHOU") {
+      if (badapple_.start(renderer_, public_root_ / "badapple.bad1")) {
+        audio_.stop_music();
+        audio_.play_music_file(public_root_ / "badapple.ogg");
+      }
+    }
+    last_username_ = current_username;
+  }
+  if (badapple_.active()) {
+    badapple_.update();
+    if (badapple_.consume_looped()) {
+      audio_.restart_music_file();
+    }
+    if (!badapple_.active()) {
+      audio_.stop_music_file();
+      audio_.start_music();
+    }
+  }
   ui_->render();
 }
 
