@@ -62,6 +62,15 @@ set(EMERALD_CORE_SOURCES
     Instances/Workshop.cpp
     Instances/WorkshopStore.cpp
     Instances/UpdateChecker.cpp
+    Converter/Converter.cpp
+    Converter/JavaConverter.cpp
+    Converter/X360Converter.cpp
+    Converter/Ps3Converter.cpp
+    Converter/Java/Nbt.cpp
+    Converter/Java/Region.cpp
+    Converter/Java/LevelDat.cpp
+    Converter/Java/Chunk.cpp
+    Converter/Java/BlockMapping.cpp
     Net/HttpClient.cpp
     Net/LceOnline.cpp
     Net/LceRelay.cpp

@@ -59,9 +59,10 @@ private:
   void close_link_add_modal(UiServices &services);
   void open_set_uid_modal(const std::string &id, UiServices &services);
   void close_set_uid_modal(UiServices &services);
+  enum class WorldImportKind { Ms, Xbox360, Ps3, Java };
   void open_import_world_modal(const std::string &id, UiServices &services);
   void close_import_world_modal(UiServices &services);
-  void open_world_file_picker();
+  void open_world_file_picker(WorldImportKind kind);
   void open_backup_save_dialog(const std::string &id);
   void open_custom_path_picker(const std::string &id);
   void open_restore_dialog();
@@ -117,6 +118,7 @@ private:
   std::string import_world_target_name_;
   std::string import_world_status_;
   std::string import_world_error_;
+  WorldImportKind import_world_kind_ = WorldImportKind::Ms;
   std::string backup_pending_id_;
   bool invalid_directory_modal_ = false;
   std::string invalid_directory_message_;

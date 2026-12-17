@@ -65,7 +65,7 @@ LCE Emerald Launcher is the easiest way to play Minecraft Legacy Console Edition
 | Feature | Description |
 |---------|-------------|
 | **Automated Setup** | One-click installation for neoLegacy, NTCE, Revelations, Hellish Ends, Moon Edition and others |
-| **Cross-Platform** | Native support for Windows, macOS (Intel & Apple Silicon), and Linux (Steam Deck is also supported!) |
+| **Cross-Platform** | Native support for Windows, macOS (Intel & Apple Silicon), Linux (Steam Deck is also supported!) and Android (via [DiamondRuntime](https://github.com/LCE-Hub/DiamondRuntime)) |
 | **Lightweight** | Very light RAM usage thanks to the [Lazuli UI Framework](https://github.com/LCE-Hub/Lazuli) and C++ |
 | **Easy Configuration** | Built-in settings for username, game parameters, and profiles |
 | **Skin Viewer** | Interactive skin preview with layers |
@@ -125,10 +125,10 @@ Multiple distribution formats available:
 
 | Format | Distribution |
 |--------|------------|
-| `.deb` | Debian, Ubuntu, Linux Mint |
-| `.rpm` | RHEL, Fedora, openSUSE |
-| `.AppImage` | Universal (no installation required) |
-| `.flatpak` | Universal with sandboxing (recommended over AppImage) |
+| `.deb` | Debian, Ubuntu, Linux Mint and other Debian-based distros |
+| `.rpm` | RHEL, Fedora, openSUSE and other RHEL-based distros |
+| `.AppImage` | Universal (no installation required, recommended) |
+| `.flatpak` | Universal with sandboxing |
 | Nix flake | NixOS and any Linux with [Nix](https://nixos.org/download/) installed |
 | Homebrew | Any Linux with [Homebrew](https://brew.sh/) installed |
 
@@ -148,7 +148,7 @@ paru -S emerald-legacy-launcher-bin # or yay
 **Nix:**
 Requires [Nix](https://nixos.org/download/) with flakes enabled (`experimental-features = nix-command flakes` in `nix.conf`).
 ```bash
-# stable release (default) — tracks https://github.com/LCE-Hub/LCE-Emerald-Launcher/releases
+# stable release (default)
 nix run github:LCE-Hub/LCE-Emerald-Launcher
 # or explicitly:
 nix run github:LCE-Hub/LCE-Emerald-Launcher#emerald-legacy-launcher
@@ -268,6 +268,8 @@ xattr -cr /path/to/Emerald\ Legacy\ Launcher.app
 - **Lilliethelily**: LCEOnline and Cafeberry Artwork
 - **DaPogLord**: Help with a lot of Emerald's update artwork
 - **Dllie/LCEGuys**: A lot of Workshop content and help with Beta Testing
+
+<img height="150" src="https://raw.githubusercontent.com/LCE-Hub/LCE-Emerald-Launcher/refs/heads/main/no-ai.png" alt="Emerald Launcher was created with zero  Generative AI. Support the humans!">
 
 ---
 

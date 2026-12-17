@@ -21,6 +21,9 @@
 #include "Ui/EditionResolver.hpp"
 #include "Instances/Backup.hpp"
 #include "Instances/Dlc.hpp"
+#include "Converter/JavaConverter.hpp"
+#include "Converter/Ps3Converter.hpp"
+#include "Converter/X360Converter.hpp"
 #include "lazuli/I18n.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -1218,13 +1221,38 @@ void VersionsView::close_import_world_modal(UiServices &services) {
   }
 }
 
-void VersionsView::open_world_file_picker() {
-  SDL_DialogFileFilter filters[] = {{"Minecraft save file", "ms"}};
+void VersionsView::open_world_file_picker(WorldImportKind kind) {
+  import_world_kind_ = kind;
   int count = 0;
   SDL_Window **windows = SDL_GetWindows(&count);
   SDL_Window *window = count > 0 ? windows[0] : nullptr;
-  SDL_ShowOpenFileDialog(world_file_callback, nullptr, window, filters, 1,
-                         nullptr, false);
+  if (kind == WorldImportKind::Ms) {
+    SDL_DialogFileFilter filters[] = {{"Minecraft save file", "ms"}};
+    SDL_ShowOpenFileDialog(world_file_callback, nullptr, window, filters, 1,
+                           nullptr, false);
+  } else if (kind == WorldImportKind::Xbox360) {
+    SDL_DialogFileFilter filters[] = {{"Xbox 360 save", "bin"}};
+    SDL_ShowOpenFileDialog(world_file_callback, nullptr, window, filters, 1,
+                           nullptr, false);
+  } else if (kind == WorldImportKind::Ps3) {
+#if defined(__ANDROID__)
+    SDL_free(windows);
+    platform::android_pick_folder();
+    return;
+#else
+    SDL_ShowOpenFolderDialog(world_file_callback, nullptr, window, nullptr,
+                             false);
+#endif
+  } else if (kind == WorldImportKind::Java) {
+#if defined(__ANDROID__)
+    SDL_free(windows);
+    platform::android_pick_folder();
+    return;
+#else
+    SDL_ShowOpenFolderDialog(world_file_callback, nullptr, window, nullptr,
+                             false);
+#endif
+  }
   SDL_free(windows);
 }
 
@@ -1295,7 +1323,17 @@ bool VersionsView::add_to_steam(const std::string &id, UiServices &services) {
 
 bool VersionsView::consume_world_pick(UiServices &services) {
   if (!g_world_file_pick.has_value()) {
-    return false;
+    if (import_world_modal_ &&
+        (import_world_kind_ == WorldImportKind::Ps3 ||
+         import_world_kind_ == WorldImportKind::Java)) {
+      std::optional<std::string> picked = platform::take_folder_pick();
+      if (!picked.has_value()) {
+        return false;
+      }
+      g_world_file_pick = std::move(picked);
+    } else {
+      return false;
+    }
   }
   const std::string picked = std::move(*g_world_file_pick);
   g_world_file_pick.reset();
@@ -1304,16 +1342,49 @@ bool VersionsView::consume_world_pick(UiServices &services) {
     return true;
   }
   const instances::InstanceManager instance_manager(services.config->data());
-  const std::filesystem::path destination =
+  const std::filesystem::path game_hdd =
       instance_manager.working_dir(import_world_target_id_) / "Windows64" /
-      "GameHDD" / sanitize_world_name(picked) / "saveData.ms";
-  import_world_status_ = ui_text(services, "modals.importWorld.copyingLceSave",
-                                 "Copying LCE save...");
+      "GameHDD";
+  if (import_world_kind_ == WorldImportKind::Ms) {
+    const std::filesystem::path destination =
+        game_hdd / sanitize_world_name(picked) / "saveData.ms";
+    import_world_status_ = ui_text(services, "modals.importWorld.copyingLceSave",
+                                   "Copying LCE save...");
+    import_world_error_.clear();
+    if (!core::copy_file(picked, destination)) {
+      import_world_status_.clear();
+      import_world_error_ = ui_text(services, "modals.importWorld.failed",
+                                    "Failed to import save");
+      return true;
+    }
+    import_world_status_ = interpolation(
+        ui_text(services, "modals.importWorld.worldImported",
+                "World imported into \"{{name}}\"!"),
+        "{{name}}", import_world_target_name_);
+    return true;
+  }
+
+  import_world_status_.clear();
   import_world_error_.clear();
-  if (!core::copy_file(picked, destination)) {
-    import_world_status_.clear();
-    import_world_error_ =
-        ui_text(services, "modals.importWorld.failed", "Failed to import save");
+  converter::ConvertResult result;
+  if (import_world_kind_ == WorldImportKind::Xbox360) {
+    result = emerald::converter::convert_world(
+        std::filesystem::path(picked), game_hdd,
+        emerald::converter::X360Converter{});
+  } else if (import_world_kind_ == WorldImportKind::Ps3) {
+    result = emerald::converter::convert_world(
+        std::filesystem::path(picked), game_hdd,
+        emerald::converter::Ps3Converter{});
+  } else {
+    const std::filesystem::path destination =
+        game_hdd / sanitize_world_name(picked) / "saveData.ms";
+    result = emerald::converter::convert_world(
+        std::filesystem::path(picked), destination,
+        emerald::converter::JavaConverter{});
+  }
+
+  if (!result.ok) {
+    import_world_error_ = result.error.empty() ? "Failed to import save" : result.error;
     return true;
   }
   import_world_status_ = interpolation(
@@ -2502,25 +2573,37 @@ bool VersionsView::action(std::string_view name, UiServices &services) {
     import_world_status_ = ui_text(services,
                                    "modals.importWorld.selectingMsFile",
                                    "Selecting saveData.ms file...");
-    open_world_file_picker();
+    open_world_file_picker(WorldImportKind::Ms);
     return true;
   }
   if (action == "versions.importWorld.xbox") {
-    import_world_status_.clear();
-    import_world_error_ = ui_text(services, "modals.importWorld.todo",
-                                  "TODO"); //neo: mrrrrp
+    if (!import_world_modal_ || import_world_target_id_.empty()) {
+      return true;
+    }
+    import_world_error_.clear();
+    import_world_status_ = ui_text(services, "modals.importWorld.selectingFile",
+                                   "Selecting Xbox 360 save...");
+    open_world_file_picker(WorldImportKind::Xbox360);
     return true;
   }
   if (action == "versions.importWorld.ps3") {
-    import_world_status_.clear();
-    import_world_error_ = ui_text(services, "modals.importWorld.todo",
-                                  "TODO"); //neo: prrrrr
+    if (!import_world_modal_ || import_world_target_id_.empty()) {
+      return true;
+    }
+    import_world_error_.clear();
+    import_world_status_ = ui_text(services, "modals.importWorld.selectingFile",
+                                   "Selecting PS3 save folder...");
+    open_world_file_picker(WorldImportKind::Ps3);
     return true;
   }
   if (action == "versions.importWorld.javaToLce") {
-    import_world_status_.clear();
-    import_world_error_ = ui_text(services, "modals.importWorld.todo",
-                                  "TODO"); //neo: meow
+    if (!import_world_modal_ || import_world_target_id_.empty()) {
+      return true;
+    }
+    import_world_error_.clear();
+    import_world_status_ = ui_text(services, "modals.importWorld.selectingFile",
+                                   "Selecting Java world folder...");
+    open_world_file_picker(WorldImportKind::Java);
     return true;
   }
   if (action == "versions.importWorld.cancel") {
