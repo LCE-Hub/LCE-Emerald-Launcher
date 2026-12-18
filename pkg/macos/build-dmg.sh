@@ -89,7 +89,35 @@ if [ -f "$ICON_FILE" ]; then
         sips -s format png -z "$size" "$size" "$ICON_FILE" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
         sips -s format png -z "$double" "$double" "$ICON_FILE" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
     done
-    iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/$DESKTOP_ID.icns"
+    python3 - "$ICONSET" "$APP/Contents/Resources/$DESKTOP_ID.icns" <<'PY' #neo: forgive me lord for the sins i have done
+import struct
+import sys
+iconset, output = sys.argv[1], sys.argv[2]
+entries = [
+    ('icp4', 'icon_16x16.png', 16),
+    ('icp5', 'icon_16x16@2x.png', 32),
+    ('icp6', 'icon_32x32@2x.png', 64),
+    ('ic11', 'icon_32x32@2x.png', 64),
+    ('ic07', 'icon_128x128.png', 128),
+    ('ic12', 'icon_128x128.png', 128),
+    ('ic08', 'icon_128x128@2x.png', 256),
+    ('ic09', 'icon_256x256@2x.png', 512),
+    ('ic13', 'icon_256x256@2x.png', 512),
+    ('ic10', 'icon_512x512@2x.png', 1024),
+    ('ic14', 'icon_512x512@2x.png', 1024),
+]
+chunks = []
+for icon_type, name, size in entries:
+    with open('%s/%s' % (iconset, name), 'rb') as source:
+        data = source.read()
+    width, height = struct.unpack('>II', data[16:24])
+    if width != size or height != size:
+        raise SystemExit('%s: expected %dx%d, got %dx%d' % (name, size, size, width, height))
+    chunks.append(icon_type.encode('ascii') + struct.pack('>I', len(data) + 8) + data)
+body = b''.join(chunks)
+with open(output, 'wb') as destination:
+    destination.write(b'icns' + struct.pack('>I', len(body) + 8) + body)
+PY
     plist_delete ':CFBundleIconFile'
     plist_add "Add :CFBundleIconFile string $DESKTOP_ID.icns"
 fi
