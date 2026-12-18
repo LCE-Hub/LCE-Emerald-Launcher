@@ -38,6 +38,10 @@ while [ "$#" -gt 0 ]; do
             ;;
     esac
 done
+case "$PACKAGE_DIR" in
+    /*) ;;
+    *) PACKAGE_DIR="$PWD/$PACKAGE_DIR" ;;
+esac
 map_arch "$TARGET_ARCH"
 BIN_SOURCE=${BIN_SOURCE:-$DIST_DIR/$BIN_NAME}
 RPM_VERSION=$(rpm_version "$APP_VERSION")
@@ -84,7 +88,7 @@ copy_payload "$PAYLOAD"
     printf '\n%%install\n'
     printf 'rm -rf %%{buildroot}\n'
     printf 'mkdir -p %%{buildroot}\n'
-    printf 'cp -a %s/. %%{buildroot}/\n' "$PAYLOAD"
+    printf "cp -a '%s/.' %%{buildroot}/\n" "$PAYLOAD"
     printf '\n%%clean\n'
     printf 'rm -rf %%{buildroot}\n'
     printf '\n%%post\n'
