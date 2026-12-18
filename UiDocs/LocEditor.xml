@@ -228,7 +228,7 @@
               <label class="loc-value" text="{{str.value}}" />
               <row width="110px" gap="6" align="center" justify="end">
                 <button class="loc-action" onclick="{{str.editAction}}" align="center">
-                  <label text="{{str.editLabel}}" />
+                  <label text="{{str.editLabel}}" font-size="18px" />
                 </button>
                 <button class="loc-icon-btn" onclick="{{str.deleteAction}}" align="center">
                   <image class="loc-delete-icon" src="/images/Trash_Bin_Icon.png" fit="contain" />
