@@ -128,10 +128,11 @@ jobs:
           if (!(Test-Path $makensis)) { $makensis = "makensis" }
           $ver = "0.0.0-experimental"
           $dist = (Resolve-Path dist).Path
+          $setupFile = Join-Path (Get-Location).Path "LCE.Emerald.Launcher_${ver}_x64-setup.exe"
           $nsisArgs = @(
             "/DAPP_VERSION=$ver",
             "/DAPP_DIR=$dist",
-            "/DOUT_FILE=LCE.Emerald.Launcher_${ver}_x64-setup.exe"
+            "/DOUT_FILE=$setupFile"
           )
           if (Test-Path resources/icon.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path resources/icon.ico).Path)" } elseif (Test-Path dist/emerald.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path dist/emerald.ico).Path)" }
           $nsisArgs += "pkg/windows/installer.nsi"

@@ -78,7 +78,7 @@ done
 plist_delete ':CFBundleDisplayName'
 plist_add "Add :CFBundleDisplayName string $PRODUCT_NAME"
 plist_delete ':NSHighResolutionCapable'
-plist_add 'Add :NSHighResolutionCapable true'
+plist_add 'Add :NSHighResolutionCapable bool true'
 plist_delete ':LSApplicationCategoryType'
 plist_add 'Add :LSApplicationCategoryType string public.app-category.games'
 if [ -f "$ICON_FILE" ]; then

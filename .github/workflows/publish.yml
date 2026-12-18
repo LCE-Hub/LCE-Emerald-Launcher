@@ -146,10 +146,11 @@ jobs:
           $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
           if (!(Test-Path $makensis)) { $makensis = "makensis" }
           $dist = (Resolve-Path dist).Path
+          $setupFile = Join-Path (Get-Location).Path "LCE.Emerald.Launcher_${env:APP_VERSION}_x64-setup.exe"
           $nsisArgs = @(
             "/DAPP_VERSION=$env:APP_VERSION",
             "/DAPP_DIR=$dist",
-            "/DOUT_FILE=LCE.Emerald.Launcher_${env:APP_VERSION}_x64-setup.exe"
+            "/DOUT_FILE=$setupFile"
           )
           if (Test-Path resources/icon.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path resources/icon.ico).Path)" } elseif (Test-Path dist/emerald.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path dist/emerald.ico).Path)" }
           $nsisArgs += "pkg/windows/installer.nsi"

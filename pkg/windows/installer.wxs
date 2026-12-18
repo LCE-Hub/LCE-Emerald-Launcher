@@ -25,7 +25,7 @@
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch @@PRODUCT_NAME@@" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="AUTOLAUNCHAPP" Secure="yes" />
-    <Property Id="LAUNCHAPPARGS" Value="" />
+    <Property Id="LAUNCHAPPARGS" Secure="yes" />
     <Property Id="DESKTOPSHORTCUTEXISTS" Secure="yes">
       <DirectorySearch Id="DesktopShortcutSearch" Path="[DesktopFolder]" Depth="0">
         <FileSearch Id="DesktopShortcutFile" Name="@@PRODUCT_NAME@@.lnk" />
@@ -90,7 +90,7 @@
         <RegistryValue Root="HKMU" Key="Software\@@MANUFACTURER@@\@@PRODUCT_NAME@@" Name="Start Menu Shortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </DirectoryRef>
-    <Feature Id="MainProgram" Title="@@PRODUCT_NAME@@" Description="Installs @@PRODUCT_NAME@@." Level="1" ConfigurableDirectory="INSTALLDIR" Display="expand" AllowAbsent="no">
+    <Feature Id="MainProgram" Title="@@PRODUCT_NAME@@" Description="Installs @@PRODUCT_NAME@@." Level="1" ConfigurableDirectory="INSTALLDIR" AllowAdvertise="no" Display="expand" Absent="disallow">
       <ComponentRef Id="RegistryEntries" />
       <ComponentRef Id="DesktopShortcut" />
       <ComponentRef Id="StartMenuShortcut" />
