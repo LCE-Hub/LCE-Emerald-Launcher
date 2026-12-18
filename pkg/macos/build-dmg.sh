@@ -83,7 +83,7 @@ plist_delete ':LSApplicationCategoryType'
 plist_add 'Add :LSApplicationCategoryType string public.app-category.games'
 if [ -f "$ICON_FILE" ]; then
     ICONSET="$WORK/$DESKTOP_ID.iconset"
-    mkdir -p "$ICONSET"
+    mkdir -p "$ICONSET" "$APP/Contents/Resources"
     for size in 16 32 128 256 512; do
         double=$((size * 2))
         sips -s format png -z "$size" "$size" "$ICON_FILE" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
