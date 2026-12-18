@@ -9,12 +9,34 @@
 - GNU Make (only for Flatpak)
 - LevelDB (only on Windows) <!--neo: TODO: implement leveldb -->
 - Windows, GNU/Linux or a macOS system.
+- `rpmbuild` (GNU/Linux only, only when building RPM)
 
 ## Building
 
 ```sh
 cmake -S . -B build
 cmake --build build --parallel
+```
+
+## Packages
+
+Stage (basically copy the files) the launcher in `dist/` first (`emerald-legacy-launcher`, `README.md`, `LICENSE`), then run:
+
+```sh
+sh pkg/linux/deb.sh --version 2.0.0 --dist dist --out .
+sh pkg/linux/rpm.sh --version 2.0.0 --dist dist --out .
+```
+
+On macOS, build the `.app` bundle and run:
+
+```sh
+sh pkg/macos/build-dmg.sh --version 2.0.0 --arch arm64 --out .
+```
+
+On Windows, stage `dist/` with `emerald-legacy-launcher.exe`, its DLLs and optional docs, then build an MSI with WiX Toolset 3:
+
+```powershell
+pwsh pkg/windows/build-msi.ps1 -Version 2.0.0 -Dist dist -Out . -Arch x64
 ```
 
 ## macOS ARM Fix

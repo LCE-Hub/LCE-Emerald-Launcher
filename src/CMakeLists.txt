@@ -233,8 +233,13 @@ else()
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.emerald.legacy"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_INFO_STRING "Emerald Legacy Launcher ${PROJECT_VERSION}"
         OUTPUT_NAME "emerald-legacy-launcher"
     )
+    if(APPLE)
+        set_target_properties(emerald PROPERTIES
+            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/pkg/macos/Info.plist.in")
+    endif()
 endif()
 
 target_link_libraries(emerald

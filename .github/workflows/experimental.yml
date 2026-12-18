@@ -51,7 +51,7 @@ jobs:
             libxi-dev libxss-dev libxtst-dev libxkbcommon-dev \
             libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
             libdbus-1-dev libibus-1.0-dev libudev-dev libpipewire-0.3-dev \
-            libwayland-dev libdecor-0-dev liburing-dev
+            libwayland-dev libdecor-0-dev liburing-dev rpm
       - name: download GoldMapper
         uses: actions/download-artifact@v4
         with:
@@ -66,11 +66,19 @@ jobs:
           mkdir -p dist
           cp build/src/emerald-legacy-launcher dist/
           cp README.md LICENSE dist/ || true
-          ARCH=${{ matrix.arch }}; [ "$ARCH" = x86_64 ] && ARCH=amd64; tar -C dist -czf LCE.Emerald.Launcher_experimental_${ARCH}.tar.gz .
+          ARCH=${{ matrix.arch }}
+          TAR_ARCH=$ARCH
+          if [ "$TAR_ARCH" = x86_64 ]; then TAR_ARCH=amd64; fi
+          tar -C dist -czf "LCE.Emerald.Launcher_experimental_${TAR_ARCH}.tar.gz" .
+          sh pkg/linux/deb.sh --version 0.0.0-experimental --dist dist --arch "$ARCH" --out . --product "LCE.Emerald.Launcher_experimental"
+          sh pkg/linux/rpm.sh --version 0.0.0-experimental --dist dist --arch "$ARCH" --out . --product "LCE.Emerald.Launcher_experimental"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}
-          path: LCE.Emerald.Launcher_experimental_*.tar.gz
+          path: |
+            LCE.Emerald.Launcher_experimental_*.tar.gz
+            *.deb
+            *.rpm
 
   build-windows:
     needs: [build-goldmapper]
@@ -96,7 +104,7 @@ jobs:
           VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
         run: |
           vcpkg install curl libarchive --triplet x64-windows-release
-          choco install nsis -y --no-progress
+          choco install nsis wixtoolset -y --no-progress
       - name: configure
         shell: pwsh
         run: |
@@ -128,12 +136,24 @@ jobs:
           if (Test-Path resources/icon.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path resources/icon.ico).Path)" } elseif (Test-Path dist/emerald.ico) { $nsisArgs += "/DAPP_ICON=$((Resolve-Path dist/emerald.ico).Path)" }
           $nsisArgs += "pkg/windows/installer.nsi"
           & $makensis @nsisArgs
+          $msiArgs = @(
+            "-NoProfile",
+            "-File", "pkg/windows/build-msi.ps1",
+            "-Version", $ver,
+            "-Product", "LCE.Emerald.Launcher_experimental",
+            "-Dist", $dist,
+            "-Out", (Get-Location).Path,
+            "-Arch", "x64"
+          )
+          if (Test-Path resources/icon.ico) { $msiArgs += @("-Icon", (Resolve-Path resources/icon.ico).Path) }
+          & pwsh @msiArgs
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
           path: |
             LCE.Emerald.Launcher_experimental_windows-x64.zip
-            pkg/windows/LCE.Emerald.Launcher_*_x64-setup.exe
+            LCE.Emerald.Launcher_*_x64-setup.exe
+            LCE.Emerald.Launcher_*_x64.msi
 
   build-macos:
     needs: [build-goldmapper]
@@ -159,7 +179,8 @@ jobs:
           path: resources
       - name: configure
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF             -DCMAKE_PREFIX_PATH="$(brew --prefix libarchive)"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix libarchive)"
       - name: build
         run: cmake --build build --parallel
       - name: package
@@ -171,11 +192,16 @@ jobs:
             cp build/src/emerald-legacy-launcher dist/
           fi
           cp README.md LICENSE dist/ || true
-          tar -C dist -czf LCE.Emerald.Launcher_experimental_macos_${{ matrix.arch }}.tar.gz .
+          tar -C dist -czf "LCE.Emerald.Launcher_experimental_macos_${{ matrix.arch }}.tar.gz" .
+          if [ -d build/src/emerald-legacy-launcher.app ]; then
+            sh pkg/macos/build-dmg.sh --version 0.0.0-experimental --arch "${{ matrix.arch }}" --out . --product "LCE.Emerald.Launcher_experimental"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
-          path: LCE.Emerald.Launcher_experimental_macos_*.tar.gz
+          path: |
+            LCE.Emerald.Launcher_experimental_macos_*.tar.gz
+            *.dmg
 
   build-appimage:
     needs: [build-goldmapper]
