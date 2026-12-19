@@ -28,6 +28,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -1390,17 +1391,45 @@ bool VersionsView::consume_world_pick(UiServices &services) {
     import_world_status_.clear();
     return true;
   }
+  std::string source_path = picked;
+  std::shared_ptr<void> source_guard;
+  if (source_path.rfind("content://", 0) == 0) {
+    if (import_world_kind_ == WorldImportKind::Ps3 ||
+        import_world_kind_ == WorldImportKind::Java) {
+      import_world_status_.clear();
+      import_world_error_ = "This import type requires a local folder path";
+      return true;
+    }
+    const auto nonce = std::to_string(
+        std::chrono::steady_clock::now().time_since_epoch().count());
+    auto temp = std::filesystem::temp_directory_path() / ("emerald-import-" + nonce);
+    const std::string hint = import_world_kind_ == WorldImportKind::Xbox360
+                                 ? std::string("save.bin")
+                                 : std::string("saveData.ms");
+    auto materialized =
+        platform::materialize_uri_to_temp_file(source_path, temp, hint);
+    if (!materialized.has_value()) {
+      import_world_status_.clear();
+      import_world_error_ = "Failed to read selected file";
+      return true;
+    }
+    source_path = materialized->string();
+    source_guard = std::shared_ptr<void>(nullptr, [temp](void *) {
+      std::error_code ec;
+      std::filesystem::remove_all(temp, ec);
+    });
+  }
   const instances::InstanceManager instance_manager(services.config->data());
   const std::filesystem::path game_hdd =
       instance_manager.working_dir(import_world_target_id_) / "Windows64" /
       "GameHDD";
   if (import_world_kind_ == WorldImportKind::Ms) {
     const std::filesystem::path destination =
-        game_hdd / sanitize_world_name(picked) / "saveData.ms";
+        game_hdd / sanitize_world_name(source_path) / "saveData.ms";
     import_world_status_ = ui_text(services, "modals.importWorld.copyingLceSave",
                                    "Copying LCE save...");
     import_world_error_.clear();
-    if (!core::copy_file(picked, destination)) {
+    if (!core::copy_file(source_path, destination)) {
       import_world_status_.clear();
       import_world_error_ = ui_text(services, "modals.importWorld.failed",
                                     "Failed to import save");
@@ -1446,8 +1475,8 @@ bool VersionsView::consume_world_pick(UiServices &services) {
   world_import_revision_ = 0;
   import_world_status_ = converting + " 0%";
   import_world_error_.clear();
-  std::thread worker([state, work, source = std::filesystem::path(picked),
-                      destination]() {
+  std::thread worker([state, work, source = std::filesystem::path(source_path),
+                      destination, source_guard]() {
     WorldImportProgress progress(state);
     const converter::ConvertResult result =
         work->convert(source, destination, &progress);

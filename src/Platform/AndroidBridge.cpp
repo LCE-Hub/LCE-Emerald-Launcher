@@ -410,6 +410,36 @@ std::optional<std::vector<std::uint8_t>> read_uri_bytes(std::string_view uri) {
   return bytes;
 }
 #endif
+
+std::optional<std::filesystem::path> materialize_uri_to_temp_file(
+    std::string_view uri, const std::filesystem::path &temp_dir,
+    std::string_view filename_hint) {
+  const std::string value(uri);
+  if (value.rfind("content://", 0) != 0) {
+    return std::filesystem::path(value);
+  }
+  auto bytes = read_uri_bytes(value);
+  if (!bytes.has_value()) {
+    return std::nullopt;
+  }
+  std::error_code ec;
+  std::filesystem::create_directories(temp_dir, ec);
+  const std::string name = filename_hint.empty() ? std::string("import.bin")
+                                                  : std::string(filename_hint);
+  const auto out = temp_dir / name;
+  std::ofstream output(out, std::ios::binary | std::ios::trunc);
+  if (!output) {
+    return std::nullopt;
+  }
+  if (!bytes->empty()) {
+    output.write(reinterpret_cast<const char *>(bytes->data()),
+                 static_cast<std::streamsize>(bytes->size()));
+  }
+  if (!output) {
+    return std::nullopt;
+  }
+  return out;
+}
 } // namespace emerald::platform
 
 #if defined(__ANDROID__)
