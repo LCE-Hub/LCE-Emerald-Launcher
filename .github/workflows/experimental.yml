@@ -175,8 +175,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26-intel
-            arch: x86_64
           - runner: macos-26
             arch: arm64
     runs-on: ${{ matrix.runner }}
