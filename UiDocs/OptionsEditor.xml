@@ -1,0 +1,395 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .opt-title {
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .opt-file-badge {
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #ffff55;
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #444444;
+      border-width: 1px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .opt-panel {
+      border-image: url(/images/FJ_Panel9Grid.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .opt-recess {
+      border-image: url(/images/FJ_PanelRecess.png) 12px fill / 12px;
+      border-width: 12px;
+    }
+    .opt-toolbar-btn {
+      height: 40px;
+      padding: 14px;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .opt-toolbar-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .opt-toolbar-btn-disabled {
+      opacity: 0.5;
+      color: #808080;
+    }
+    .opt-toolbar-btn-disabled:hover {
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      color: #808080;
+    }
+    .opt-tabs {
+      width: 100%;
+      height: 54px;
+      gap: 0px;
+      padding: 0px 1px;
+      margin-bottom: -8px;
+    }
+    .opt-tab {
+      width: 260px;
+      height: 64px;
+      align: center;
+      text-align: center;
+      font-size: 20px;
+      color: #333333;
+      border-image: url(/images/LargeTabOff.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .opt-tab-active {
+      border-image: url(/images/LargeTab.png) 32px fill / 20px;
+    }
+    .opt-section-label {
+      font-size: 12px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-transform: uppercase;
+    }
+    .opt-toggle-row {
+      width: 100%;
+      height: 60px;
+      padding: 4px 8px;
+      gap: 8px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .opt-toggle-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .opt-toggle-label {
+      flex: 1;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .opt-toggle-row:hover .opt-toggle-label {
+      color: #ffff55;
+    }
+    .opt-checkbox {
+      width: 25px;
+      height: 20px;
+    }
+    .opt-check-base {
+      width: 25px;
+      height: 20px;
+    }
+    .opt-check-mark {
+      width: 25px;
+      height: 25px;
+      position: absolute;
+      left: 2px;
+      top: 2px;
+    }
+    .opt-slider-row {
+      width: 100%;
+      height: 52px;
+      padding: 2px 6px;
+      gap: 8px;
+    }
+    .opt-slider {
+      width: 100%;
+      height: 40px;
+      font-size: 15px;
+      color: #ffffff;
+      background-image: /images/Button_Background2.png;
+    }
+    .opt-slider:hover {
+      color: #ffff55;
+    }
+    .opt-action-row {
+      width: 100%;
+      height: 52px;
+      padding: 4px 10px;
+      gap: 10px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .opt-action-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .opt-action-name {
+      flex: 1;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .opt-action-row:hover .opt-action-name {
+      color: #ffff55;
+    }
+    .opt-binding-badge {
+      min-width: 110px;
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #ffff55;
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #555555;
+      border-width: 1px;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .opt-empty-icon {
+      width: 72px;
+      height: 72px;
+      opacity: 0.4;
+    }
+    .opt-empty-text {
+      font-size: 18px;
+      color: #cccccc;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .opt-empty-sub {
+      font-size: 14px;
+      color: #999999;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .opt-back {
+      width: 288px;
+      height: 48px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Layout_Button_Bmp.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .opt-back:hover {
+      border-image: url(/images/Layout_Button_Over.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .opt-skin-label {
+      width: 220px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .opt-skin-input {
+      width: 220px;
+      font-size: 16px;
+    }
+    .opt-fav-index {
+      width: 28px;
+      font-size: 13px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .opt-fav-input {
+      width: 220px;
+      font-size: 15px;
+    }
+    .opt-choice {
+      width: 100%;
+      height: 34px;
+      padding: 4px 10px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .opt-choice:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .opt-choice-active {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .opt-count {
+      font-size: 13px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+  </style>
+  <view id="options-editor">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" padding="24 32 56 32" gap="8">
+      <row width="1216px" height="44px" align="center" gap="8">
+        <label class="opt-title" text="{{title}}" align="center" />
+        <label if="{{hasOptions}}" class="opt-file-badge" text="{{openedName}}" align="center" />
+        <column flex="1" />
+        <button class="opt-toolbar-btn" onclick="opt.open" align="center">
+          <label text="{{openLabel}}" />
+        </button>
+        <button class="opt-toolbar-btn" onclick="opt.new" align="center">
+          <label text="{{newLabel}}" />
+        </button>
+        <button class="{{saveClass}}" onclick="opt.save" align="center">
+          <label text="{{saveLabel}}" />
+        </button>
+      </row>
+      <column if="{{noOptions}}" class="opt-panel" width="1216px" height="518px" padding="12" align="center" justify="center">
+        <column class="opt-recess" width="100%" height="470px" align="center" justify="center" gap="16">
+          <image class="opt-empty-icon" src="/images/tools/options.png" fit="contain" align="center" />
+          <label class="opt-empty-text" text="{{openToBegin}}" align="center" text-align="center" />
+          <row gap="12" align="center" justify="center">
+            <button class="opt-toolbar-btn" onclick="opt.open" align="center">
+              <label text="{{openLabel}}" />
+            </button>
+            <button class="opt-toolbar-btn" onclick="opt.new" align="center">
+              <label text="{{newLabel}}" />
+            </button>
+          </row>
+        </column>
+      </column>
+      <column if="{{hasOptions}}" width="1216px" gap="8">
+        <row class="opt-tabs">
+          <row width="5px" />
+          <button class="opt-tab {{settingsTabClass}}" onclick="opt.tab:settings">
+            <label text="{{settingsTabLabel}}" align="center" text-align="center" />
+          </button>
+          <button class="opt-tab {{controlsTabClass}}" onclick="opt.tab:controls">
+            <label text="{{controlsTabLabel}}" align="center" text-align="center" />
+          </button>
+          <button class="opt-tab {{skinsTabClass}}" onclick="opt.tab:skins">
+            <label text="{{skinsTabLabel}}" align="center" text-align="center" />
+          </button>
+          <column flex="1" />
+        </row>
+        <column if="{{activeSettings}}" class="opt-panel" width="1216px" height="460px" padding="8" gap="8">
+          <row width="100%" height="420px" gap="12">
+            <column width="560px" height="420px" gap="6">
+              <label class="opt-section-label" text="{{togglesLabel}}" />
+              <scroll class="opt-recess" width="560px" height="390px" hcap="true" hide-partial="true">
+                <column width="100%" gap="4" padding="6">
+                  <row foreach="{{toggles}}" as="item" class="opt-toggle-row" onclick="{{item.onclick}}" align="center">
+                    <row class="opt-checkbox">
+                      <image class="opt-check-base" src="/images/checkbox.png" />
+                      <image if="{{item.hasCheck}}" class="opt-check-mark" src="/images/check.png" />
+                    </row>
+                    <label class="opt-toggle-label" text="{{item.label}}" />
+                  </row>
+                </column>
+              </scroll>
+            </column>
+            <column width="620px" height="420px" gap="6">
+              <label class="opt-section-label" text="{{valuesLabel}}" />
+              <scroll class="opt-recess" width="600px" height="390px" hcap="true" hide-partial="true">
+                <column width="100%" gap="6" padding="8">
+                  <column foreach="{{sliders}}" as="item" class="opt-slider-row" width="100%">
+                    <slider
+                                            class="opt-slider"
+                                            label="{{item.label}}"
+                                            value="{{item.value}}"
+                                            min="{{item.min}}"
+                                            max="{{item.max}}"
+                                            onchange="{{item.onchange}}"
+                                            width="100%"
+                                            height="40px"
+                                        />
+                  </column>
+                </column>
+              </scroll>
+            </column>
+          </row>
+        </column>
+        <column if="{{activeControls}}" class="opt-panel" width="1216px" height="480px" padding="8" gap="8">
+          <row width="100%" height="24px" align="center" gap="8">
+            <label class="opt-section-label" text="{{actionLabel}}" />
+            <column flex="1" />
+            <label class="opt-section-label" text="{{bindingLabel}}" />
+            <row width="24px" />
+          </row>
+          <scroll class="opt-recess" width="100%" height="400px" hcap="true" hide-partial="true">
+            <column width="100%" gap="4" padding="6">
+              <row foreach="{{actions}}" as="item" class="opt-action-row" onclick="{{item.action}}" align="center">
+                <label class="opt-action-name" text="{{item.name}}" />
+                <label class="opt-binding-badge" text="{{item.binding}}" align="center" text-align="center" />
+              </row>
+            </column>
+          </scroll>
+        </column>
+
+        <column if="{{activeSkins}}" class="opt-panel" width="1216px" height="460px" padding="8" gap="8">
+          <row width="100%" height="420px" gap="12">
+            <column class="opt-recess" width="520px" height="420px" padding="16" gap="14">
+              <label class="opt-section-label" text="{{skinsLabel}}" />
+              <row width="100%" gap="12" align="center">
+                <label class="opt-skin-label" text="{{chosenSkinLabel}}" />
+                <textinput
+                                    id="opt-chosen-skin"
+                                    class="opt-skin-input"
+                                    value="{{chosenSkin}}"
+                                    onsubmit="opt.skin.chosen"
+                                    width="220px"
+                                />
+              </row>
+              <row width="100%" gap="12" align="center">
+                <label class="opt-skin-label" text="{{playerCapeLabel}}" />
+                <textinput
+                                    id="opt-player-cape"
+                                    class="opt-skin-input"
+                                    value="{{playerCape}}"
+                                    onsubmit="opt.skin.cape"
+                                    width="220px"
+                                />
+              </row>
+            </column>
+            <column width="660px" height="420px" gap="6">
+              <label class="opt-section-label" text="{{favoriteSkinsLabel}}" />
+              <scroll class="opt-recess" width="640px" height="390px" hcap="true" hide-partial="true">
+                <column width="100%" gap="6" padding="10">
+                  <row foreach="{{favorites}}" as="fav" width="100%" gap="10" align="center">
+                    <label class="opt-fav-index" text="{{fav.index}}" />
+                    <textinput class="opt-fav-input" value="{{fav.value}}" onsubmit="{{fav.action}}" width="240px" />
+                  </row>
+                </column>
+              </scroll>
+            </column>
+          </row>
+        </column>
+      </column>
+      <button class="opt-back" align="center" onclick="opt.back">
+        <label text="{{backLabel}}" />
+      </button>
+      <modal
+                id="opt-action-modal"
+                open="{{actionModal}}"
+                width="420px"
+                padding="12px"
+                title="{{actionModalTitle}}"
+                cancel="opt.action.cancel"
+                cancel-label="{{cancelLabel}}"
+            >
+        <scroll width="360px" height="320px" hcap="true" hide-partial="true">
+          <column width="100%" gap="4">
+            <button foreach="{{buttonOptions}}" as="opt" class="{{opt.rowClass}}" width="100%" onclick="{{opt.action}}">
+              <label text="{{opt.label}}" align="center" text-align="center" />
+            </button>
+          </column>
+        </scroll>
+      </modal>
+    </column>
+  </view>
+</ui>
