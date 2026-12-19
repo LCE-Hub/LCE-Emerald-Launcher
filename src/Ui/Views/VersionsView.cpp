@@ -843,7 +843,7 @@ Json VersionsView::data(const UiServices &services) const {
                  translate("versions.addToSteam", "Add to Steam"),
                   "versions.steam:" + id, false);
       }
-      if (installed && is_desktop) {
+      if (installed) {
         add_item("/images/Download_Icon.png",
                  translate("versions.importWorld", "Import World"),
                  "versions.importWorld:" + id, false);
