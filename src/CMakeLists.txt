@@ -90,6 +90,9 @@ else()
     list(APPEND EMERALD_CORE_SOURCES Migration/WebkitStorage.cpp)
 endif()
 add_library(emerald_core STATIC ${EMERALD_CORE_SOURCES})
+if(NOT MSVC)
+    set_source_files_properties("${EMERALD_EMBED_OUTPUT}" PROPERTIES COMPILE_OPTIONS "-g0")
+endif()
 target_include_directories(emerald_core
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -113,6 +116,7 @@ target_link_libraries(emerald_core
         CURL::libcurl
         PkgConfig::EMERALD_ARCHIVE
         ZLIB::ZLIB
+        je2be
 )
 if(WIN32)
     target_link_libraries(emerald_core PUBLIC ws2_32)

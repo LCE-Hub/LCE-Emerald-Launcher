@@ -19,3 +19,6 @@
 [submodule "third_party/leveldb"]
 	path = third_party/leveldb
 	url = https://github.com/google/leveldb.git
+[submodule "third_party/je2be-emerald"]
+	path = third_party/je2be-emerald
+	url = https://github.com/LCE-Hub/je2be-emerald.git

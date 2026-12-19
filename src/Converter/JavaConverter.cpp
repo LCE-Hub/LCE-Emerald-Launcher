@@ -90,7 +90,7 @@ std::optional<std::int32_t> estimate_safe_spawn_y(java::JavaWorldReader &reader,
   return std::clamp(source_spawn_y, 1, 127);
 }
 
-std::size_t convert_dimension(java::JavaWorldReader &reader, java::SaveDataContainer &container, const std::string &dimension, std::int32_t half_size, std::int32_t offset_chunk_x, std::int32_t offset_chunk_z, std::optional<std::int32_t> &global_section_shift, std::vector<std::string> &errors) {
+std::size_t convert_dimension(java::JavaWorldReader &reader, java::SaveDataContainer &container, const std::string &dimension, std::int32_t half_size, std::int32_t offset_chunk_x, std::int32_t offset_chunk_z, std::optional<std::int32_t> &global_section_shift, std::vector<std::string> &errors, ConversionProgress *progress, std::size_t &processed, std::size_t total) {
   auto region_files = reader.get_region_files(dimension);
   std::unordered_map<std::int64_t, std::filesystem::path> region_lookup;
   region_lookup.reserve(region_files.size());
@@ -108,6 +108,10 @@ std::size_t convert_dimension(java::JavaWorldReader &reader, java::SaveDataConta
   std::size_t converted = 0;
   for (std::int32_t lcx = -half_size; lcx < half_size; ++lcx) {
     for (std::int32_t lcz = -half_size; lcz < half_size; ++lcz) {
+      ++processed;
+      if (progress && total > 0) {
+        progress->report(static_cast<double>(processed) / static_cast<double>(total));
+      }
       std::int32_t jx = lcx + offset_chunk_x;
       std::int32_t jz = lcz + offset_chunk_z;
       std::int32_t jrx = java::floor_div(jx, 32);
@@ -151,11 +155,21 @@ std::size_t convert_dimension(java::JavaWorldReader &reader, java::SaveDataConta
 ConvertResult JavaConverter::convert(
     const std::filesystem::path &source,
     const std::filesystem::path &destination) const {
+  return convert(source, destination, nullptr);
+}
+
+ConvertResult JavaConverter::convert(
+    const std::filesystem::path &source,
+    const std::filesystem::path &destination,
+    ConversionProgress *progress) const {
   if (source.empty()) {
     return {.ok = false, .error = "No source path provided"};
   }
   if (destination.empty()) {
     return {.ok = false, .error = "No destination path provided"};
+  }
+  if (progress) {
+    progress->report(0.0);
   }
 
   java::JavaWorldReader reader(source);
@@ -185,9 +199,15 @@ ConvertResult JavaConverter::convert(
   auto estimated_spawn_y = estimate_safe_spawn_y(reader, spawn.x, spawn.y, spawn.z, spawn_chunk_x, spawn_chunk_z);
   std::optional<std::int32_t> global_section_shift;
   std::vector<std::string> errors;
-  std::size_t ow = convert_dimension(reader, container, "", half_size, spawn_chunk_x, spawn_chunk_z, global_section_shift, errors);
-  std::size_t nether = convert_dimension(reader, container, "DIM-1", hell_half_size, java::floor_div(spawn_chunk_x, 8), java::floor_div(spawn_chunk_z, 8), global_section_shift, errors);
-  std::size_t end = convert_dimension(reader, container, "DIM1", end_half_size, 0, 0, global_section_shift, errors);
+  const auto square = [](std::int32_t value) {
+    const std::size_t size = static_cast<std::size_t>(value) * 2;
+    return size * size;
+  };
+  const std::size_t total=square(half_size) + square(hell_half_size) + square(end_half_size);
+  std::size_t processed = 0;
+  convert_dimension(reader, container, "", half_size, spawn_chunk_x, spawn_chunk_z, global_section_shift, errors, progress, processed, total);
+  convert_dimension(reader, container, "DIM-1", hell_half_size, java::floor_div(spawn_chunk_x, 8), java::floor_div(spawn_chunk_z, 8), global_section_shift, errors, progress, processed, total);
+  convert_dimension(reader, container, "DIM1", end_half_size, 0, 0, global_section_shift, errors, progress, processed, total);
   auto level_dat_bytes = java::convert_java_to_lce(*java_root, spawn_chunk_x, spawn_chunk_z, xz_size, false, estimated_spawn_y);
   std::size_t ld_idx = container.create_file("level.dat");
   container.write_to_file(ld_idx, level_dat_bytes);
@@ -196,6 +216,9 @@ ConvertResult JavaConverter::convert(
   std::string save_error;
   if (!container.save(destination, save_error)) {
     return {.ok = false, .error = save_error.empty() ? "Failed to save output" : save_error};
+  }
+  if (progress) {
+    progress->report(1.0);
   }
 
   return {.ok = true, .error = {}};

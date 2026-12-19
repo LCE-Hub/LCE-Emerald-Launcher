@@ -28,6 +28,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -100,6 +101,27 @@ void SDLCALL world_file_callback(void *, const char *const *filelist, int) {
                           ? std::string(filelist[0])
                           : std::string();
 }
+
+class WorldImportProgress final : public converter::ConversionProgress {
+public:
+  explicit WorldImportProgress(
+      std::shared_ptr<VersionsView::WorldImportState> state)
+      : state_(std::move(state)) {}
+  void report(double fraction) override {
+    const int percent = static_cast<int>(
+        std::lround(std::clamp(fraction, 0.0, 1.0) * 100.0));
+    std::lock_guard<std::mutex> lock(state_->mutex);
+    if (percent <= state_->progress) {
+      return;
+    }
+    state_->progress = percent;
+    state_->status = state_->label + " " + std::to_string(percent) + "%";
+    ++state_->revision;
+  }
+
+private:
+  std::shared_ptr<VersionsView::WorldImportState> state_;
+};
 
 std::optional<std::string> g_backup_file_pick;
 void SDLCALL backup_save_callback(void *, const char *const *filelist, int) {
@@ -1185,6 +1207,8 @@ void VersionsView::open_import_world_modal(const std::string &id,
   import_world_target_name_ = id;
   import_world_status_.clear();
   import_world_error_.clear();
+  world_import_state_.reset();
+  world_import_revision_ = 0;
   for (const instances::Edition &edition :
        resolve_config_editions(services.config->data())) {
     if (edition.id == id) {
@@ -1213,6 +1237,8 @@ void VersionsView::close_import_world_modal(UiServices &services) {
   import_world_target_name_.clear();
   import_world_status_.clear();
   import_world_error_.clear();
+  world_import_state_.reset();
+  world_import_revision_ = 0;
   if (services.focus_scope) {
     services.focus_scope("");
   }
@@ -1322,6 +1348,29 @@ bool VersionsView::add_to_steam(const std::string &id, UiServices &services) {
 }
 
 bool VersionsView::consume_world_pick(UiServices &services) {
+  if (const std::shared_ptr<WorldImportState> state = world_import_state_) {
+    std::string status;
+    std::string error;
+    bool done = false;
+    std::uint64_t revision = 0;
+    {
+      std::lock_guard<std::mutex> lock(state->mutex);
+      if (state->revision <= world_import_revision_) {
+        return false;
+      }
+      revision = state->revision;
+      status = state->status;
+      error = state->error;
+      done = state->done;
+    }
+    world_import_revision_ = revision;
+    import_world_status_ = std::move(status);
+    import_world_error_ = std::move(error);
+    if (done) {
+      world_import_state_.reset();
+    }
+    return true;
+  }
   if (!g_world_file_pick.has_value()) {
     if (import_world_modal_ &&
         (import_world_kind_ == WorldImportKind::Ps3 ||
@@ -1364,33 +1413,54 @@ bool VersionsView::consume_world_pick(UiServices &services) {
     return true;
   }
 
-  import_world_status_.clear();
-  import_world_error_.clear();
-  converter::ConvertResult result;
+  std::filesystem::path destination = game_hdd;
+  std::shared_ptr<converter::WorldConverter> work;
   if (import_world_kind_ == WorldImportKind::Xbox360) {
-    result = emerald::converter::convert_world(
-        std::filesystem::path(picked), game_hdd,
-        emerald::converter::X360Converter{});
+    work = std::make_shared<converter::X360Converter>();
   } else if (import_world_kind_ == WorldImportKind::Ps3) {
-    result = emerald::converter::convert_world(
-        std::filesystem::path(picked), game_hdd,
-        emerald::converter::Ps3Converter{});
+    work = std::make_shared<converter::Ps3Converter>();
   } else {
-    const std::filesystem::path destination =
-        game_hdd / sanitize_world_name(picked) / "saveData.ms";
-    result = emerald::converter::convert_world(
-        std::filesystem::path(picked), destination,
-        emerald::converter::JavaConverter{});
+    destination = game_hdd / sanitize_world_name(picked) / "saveData.ms";
+    work = std::make_shared<converter::JavaConverter>();
   }
-
-  if (!result.ok) {
-    import_world_error_ = result.error.empty() ? "Failed to import save" : result.error;
-    return true;
-  }
-  import_world_status_ = interpolation(
+  const std::string converting = ui_text(
+      services, "modals.importWorld.converting", "Converting save...");
+  const std::string success = interpolation(
       ui_text(services, "modals.importWorld.worldImported",
               "World imported into \"{{name}}\"!"),
       "{{name}}", import_world_target_name_);
+  const std::string failure =
+      ui_text(services, "modals.importWorld.failed", "Failed to import save");
+  const std::shared_ptr<WorldImportState> state =
+      std::make_shared<WorldImportState>();
+  {
+    std::lock_guard<std::mutex> lock(state->mutex);
+    state->status = converting + " 0%";
+    state->label = converting;
+    state->success = success;
+    state->failure = failure;
+    state->progress = 0;
+    state->revision = 1;
+  }
+  world_import_state_ = state;
+  world_import_revision_ = 0;
+  import_world_status_ = converting + " 0%";
+  import_world_error_.clear();
+  std::thread worker([state, work, source = std::filesystem::path(picked),
+                      destination]() {
+    WorldImportProgress progress(state);
+    const converter::ConvertResult result =
+        work->convert(source, destination, &progress);
+    std::lock_guard<std::mutex> lock(state->mutex);
+    state->status = result.ok ? state->success : std::string();
+    state->error = result.ok
+                       ? std::string()
+                       : (result.error.empty() ? state->failure : result.error);
+    state->progress = 100;
+    state->done = true;
+    ++state->revision;
+  });
+  worker.detach();
   return true;
 }
 

@@ -24,6 +24,17 @@ public:
     std::uint64_t revision = 0;
     std::mutex mutex;
   };
+  struct WorldImportState {
+    std::string status;
+    std::string label;
+    std::string success;
+    std::string failure;
+    std::string error;
+    int progress = -1;
+    bool done = false;
+    std::uint64_t revision = 0;
+    std::mutex mutex;
+  };
   struct ChannelEntry {
     std::string label;
     std::string value;
@@ -140,6 +151,8 @@ private:
   bool dlc_downloading_ = false;
   std::shared_ptr<DlcDownloadState> dlc_download_state_;
   std::uint64_t dlc_state_revision_ = 0;
+  std::shared_ptr<WorldImportState> world_import_state_;
+  std::uint64_t world_import_revision_ = 0;
   bool channel_modal_ = false;
   std::string channel_target_id_;
   std::string channel_target_name_;
