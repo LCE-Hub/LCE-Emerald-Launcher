@@ -78,6 +78,8 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
       - name: build
         run: cmake --build build --parallel
+      - name: strip executable
+        run: strip --strip-all build/src/emerald-legacy-launcher
       - name: package
         run: |
           mkdir -p dist
@@ -129,9 +131,20 @@ jobs:
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF `
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
-            -DVCPKG_TARGET_TRIPLET=x64-windows-release
+            -DVCPKG_TARGET_TRIPLET=x64-windows-release `
+            -DCMAKE_EXE_LINKER_FLAGS_RELEASE="/DEBUG:NONE /OPT:REF /OPT:ICF"
       - name: build
         run: cmake --build build --config Release --parallel
+      - name: strip executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build -Recurse -Filter emerald-legacy-launcher.exe | Select-Object -First 1
+          $strip = Get-Command llvm-strip -ErrorAction SilentlyContinue
+          if (-not $strip) { $strip = Get-Item "C:\Program Files\LLVM\bin\llvm-strip.exe" -ErrorAction SilentlyContinue }
+          if ($strip) {
+            $stripPath = if ($strip.PSObject.Properties["Source"]) { $strip.Source } else { $strip.FullName }
+            & $stripPath --strip-all $exe.FullName
+          }
       - name: package
         shell: pwsh
         run: |
@@ -217,6 +230,13 @@ jobs:
             -DCMAKE_PREFIX_PATH="$(brew --prefix libarchive)"
       - name: build
         run: cmake --build build --parallel
+      - name: strip executable
+        run: |
+          if [ -d build/src/emerald-legacy-launcher.app ]; then
+            strip build/src/emerald-legacy-launcher.app/Contents/MacOS/emerald-legacy-launcher
+          else
+            strip build/src/emerald-legacy-launcher
+          fi
       - name: package
         run: |
           mkdir -p dist
@@ -267,6 +287,8 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
       - name: build
         run: cmake --build build --parallel
+      - name: strip executable
+        run: strip --strip-all build/src/emerald-legacy-launcher
       - name: install into /usr
         run: |
           install -Dm755 build/src/emerald-legacy-launcher /usr/bin/emerald-legacy-launcher
