@@ -2,8 +2,8 @@
 #include "Core/Log.hpp"
 namespace emerald::lce {
 namespace {
-constexpr const char *kSocialBaseUrl = "https://social.mclegacyedition.xyz";
-constexpr const char *kAuthBaseUrl = "https://auth.mclegacyedition.xyz";
+constexpr const char *kSocialBaseUrl = "https://api.mclegacyedition.xyz/v1/social";
+constexpr const char *kAuthBaseUrl = "https://api.mclegacyedition.xyz/v1/auth";
 constexpr const char *kUserAgent = "MCLCE-LCEOnline/1.1";
 constexpr std::uint16_t kHostGamePort = 25565;
 struct RawResponse {
@@ -335,7 +335,10 @@ void LceOnlineService::login(const std::string &username,
     if (user.empty()) {
       user = "Player";
     }
-    const std::string display_name = data.value("displayName", user);
+    auto it = data.find("displayName");
+    const std::string display_name = (it != data.end() && !it->is_null())
+        ? it->get<std::string>()
+        : user;
     apply_session(LceSessionState{true, token, user, display_name});
     refresh_now();
     last_refresh_ = std::chrono::steady_clock::now();
@@ -402,7 +405,7 @@ void LceOnlineService::refresh_now() {
   try {
     const RawResponse response =
         lce_request(client_, token, "GET",
-                    std::string(kSocialBaseUrl) + "/getSocialLists", "");
+                    std::string(kSocialBaseUrl) + "/getsocials", "");
     lists = parse_body(require_ok(response.status, response.body));
   } catch (const std::string &message) {
     core::warn("lceonline: social refresh failed: " + message);
