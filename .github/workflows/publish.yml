@@ -30,15 +30,7 @@ jobs:
       - name: install mingw toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 make ccache
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-goldmapper-${{ runner.os }}-${{ runner.arch }}-mingw-w64-${{ hashFiles('cmake/GoldMapper.cmake', 'GoldMapper/Makefile', 'GoldMapper/CMakeLists.txt', 'GoldMapper/toolchain-mingw64.cmake') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-goldmapper-${{ runner.os }}-${{ runner.arch }}-mingw-w64-${{ hashFiles('cmake/GoldMapper.cmake', 'GoldMapper/Makefile', 'GoldMapper/CMakeLists.txt', 'GoldMapper/toolchain-mingw64.cmake') }}-
-            ccache-goldmapper-${{ runner.os }}-${{ runner.arch }}-mingw-w64-
+          sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 make
       - name: build GoldMapper
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
@@ -57,8 +49,6 @@ jobs:
     needs: [get-version, build-goldmapper]
     env:
       APP_VERSION: ${{ needs.get-version.outputs.version }}
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1G
     strategy:
       fail-fast: false
       matrix:
@@ -76,7 +66,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build pkg-config ccache \
+            build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libarchive-dev libsqlite3-dev \
             libfreetype-dev libharfbuzz-dev \
             libasound2-dev libpulse-dev libaudio-dev \
@@ -85,23 +75,13 @@ jobs:
             libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
             libdbus-1-dev libibus-1.0-dev libudev-dev libpipewire-0.3-dev \
             libwayland-dev libdecor-0-dev liburing-dev rpm
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-linux-${{ matrix.arch }}-gcc-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-linux-${{ matrix.arch }}-gcc-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-
-            ccache-linux-${{ matrix.arch }}-gcc-
       - name: download GoldMapper
         uses: actions/download-artifact@v4
         with:
           name: goldmapper
           path: resources
       - name: configure
-        run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
       - name: build
         run: cmake --build build --parallel
       - name: strip executable
@@ -130,8 +110,6 @@ jobs:
     runs-on: windows-latest
     env:
       APP_VERSION: ${{ needs.get-version.outputs.version }}
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v4
         with:
@@ -141,45 +119,23 @@ jobs:
         with:
           name: goldmapper
           path: resources
-      - name: detect vcpkg baseline
-        id: vcpkg
-        shell: pwsh
-        run: |
-          $baseline = git -C "$env:VCPKG_INSTALLATION_ROOT" rev-parse --short HEAD 2>$null
-          if (-not $baseline) { $baseline = 'unknown' }
-          "baseline=$baseline" >> $env:GITHUB_OUTPUT
-      - name: restore vcpkg binary cache
-        uses: actions/cache@v4
+      - name: setup vcpkg cache
+        uses: actions/github-script@v7
         with:
-          path: |
-            ~/AppData/Local/vcpkg/archives
-            ~/AppData/Roaming/vcpkg/archives
-          key: vcpkg-${{ steps.vcpkg.outputs.baseline }}-x64-windows-release-msvc-x64-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            vcpkg-${{ steps.vcpkg.outputs.baseline }}-x64-windows-release-msvc-x64-
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-windows-msvc-x64-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-windows-msvc-x64-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-
-            ccache-windows-msvc-x64-
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
       - name: install dependencies
         shell: pwsh
+        env:
+          VCPKG_BINARY_SOURCES: clear;x-gha,readwrite
         run: |
           vcpkg install curl libarchive --triplet x64-windows-release
-          choco install nsis wixtoolset ccache -y --no-progress
-      - name: setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+          choco install nsis wixtoolset -y --no-progress
       - name: configure
         shell: pwsh
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF `
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache `
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF `
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=x64-windows-release `
             -DCMAKE_EXE_LINKER_FLAGS_RELEASE="/DEBUG:NONE /OPT:REF /OPT:ICF"
@@ -254,8 +210,6 @@ jobs:
     needs: [get-version, build-goldmapper]
     env:
       APP_VERSION: ${{ needs.get-version.outputs.version }}
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1G
     strategy:
       fail-fast: false
       matrix:
@@ -268,15 +222,7 @@ jobs:
         with:
           submodules: true
       - name: install dependencies
-        run: brew install cmake ninja pkg-config libarchive ccache
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-macos-${{ matrix.arch }}-clang-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-macos-${{ matrix.arch }}-clang-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-
-            ccache-macos-${{ matrix.arch }}-clang-
+        run: brew install cmake ninja pkg-config libarchive
       - name: download GoldMapper
         uses: actions/download-artifact@v4
         with:
@@ -285,7 +231,6 @@ jobs:
       - name: configure
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_PREFIX_PATH="$(brew --prefix libarchive)"
       - name: build
         run: cmake --build build --parallel
@@ -335,28 +280,18 @@ jobs:
       - name: install dependencies
         run: |
           pacman -S --noconfirm --needed \
-            base-devel cmake ninja pkgconf nodejs wget patchelf zsync ccache \
+            base-devel cmake ninja pkgconf nodejs wget patchelf zsync \
             curl libarchive sqlite freetype2 harfbuzz \
             alsa-lib libpulse libx11 libxext libxrandr libxcursor libxfixes \
             libxi libxss libxtst libxkbcommon libdrm mesa libglvnd \
             dbus libpipewire wayland libdecor liburing
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-appimage-${{ runner.arch }}-gcc-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-appimage-${{ runner.arch }}-gcc-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'src/CMakeLists.txt') }}-
-            ccache-appimage-${{ runner.arch }}-gcc-
       - name: download GoldMapper
         uses: actions/download-artifact@v4
         with:
           name: goldmapper
           path: resources
       - name: configure
-        run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEMERALD_BUILD_GOLDMAPPER=OFF
       - name: build
         run: cmake --build build --parallel
       - name: strip executable
@@ -407,9 +342,6 @@ jobs:
 
   build-android:
     runs-on: ubuntu-latest
-    env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v4
         with:
@@ -428,15 +360,7 @@ jobs:
       - name: install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build glslang-tools ccache
-      - name: restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-android-ndk28.2.13676358-arm64-v8a-clang-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'android_extras/Makefile') }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ccache-android-ndk28.2.13676358-arm64-v8a-clang-${{ hashFiles('CMakeLists.txt', 'cmake/Dependencies.cmake', 'android_extras/Makefile') }}-
-            ccache-android-ndk28.2.13676358-arm64-v8a-clang-
+          sudo apt-get install -y ninja-build glslang-tools
       - name: set up android signing keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -454,8 +378,6 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
           SDK: ${{ env.ANDROID_HOME }}
-          CMAKE_C_COMPILER_LAUNCHER: ccache
-          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
           make -C android_extras assets
           make -C android_extras build
