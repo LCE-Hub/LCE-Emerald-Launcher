@@ -218,6 +218,7 @@ Json to_json(const AppConfig &config) {
   json_set(object, "bedrockMode", config.bedrock_enabled);
   json_set(object, "musicVol", config.music_vol);
   json_set(object, "sfxVol", config.sfx_vol);
+  json_set(object, "uiResolution", config.ui_resolution);
   json_set(object, "legacyMode", config.legacy_mode);
   json_set(object, "skipIntro", config.skip_intro);
   json_set(object, "mangohudEnabled", config.mangohud_enabled);
@@ -307,6 +308,7 @@ AppConfig from_json(const Json &object_value) {
   config.bedrock_enabled = json_optional<bool>(object, "bedrockMode");
   config.music_vol = json_optional<std::uint32_t>(object, "musicVol");
   config.sfx_vol = json_optional<std::uint32_t>(object, "sfxVol");
+  config.ui_resolution = json_optional<std::uint32_t>(object, "uiResolution");
   config.legacy_mode = json_optional<bool>(object, "legacyMode");
   config.skip_intro = json_optional<bool>(object, "skipIntro");
   config.mangohud_enabled = json_optional<bool>(object, "mangohudEnabled");

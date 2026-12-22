@@ -48,6 +48,7 @@ struct UiServices {
   std::function<void(const std::string &)> focus_scope;
   std::function<std::string()> read_text_input;
   std::function<bool()> text_edited;
+  std::function<void(int, int)> set_logical_size;
   std::function<void(const std::string &title, const std::string &message,
                      ToastVariant variant, const std::string &on_click)>
       notify;

@@ -141,6 +141,8 @@
                             if="{{item.isSlider}}"
                             label="{{item.label}}"
                             value="{{item.value}}"
+                            min="{{item.min}}"
+                            max="{{item.max}}"
                             onchange="{{item.onchange}}"
                         />
             <use

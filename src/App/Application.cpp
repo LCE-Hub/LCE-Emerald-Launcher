@@ -281,6 +281,34 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   ui::register_skin_elements();
   ui_ = std::make_unique<lazuli::UiSystem>(renderer_, ui_docs_root, public_root,
                                            resource_root / "i18n");
+  {
+    int target_h = 720;
+    const std::uint32_t setting = config_.data().ui_resolution.value_or(0);
+    if (setting == 0) {
+      SDL_DisplayID display = SDL_GetDisplayForWindow(window_);
+      if (display == 0) {
+        display = SDL_GetPrimaryDisplay();
+      }
+      const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(display);
+      int dw = 1280;
+      int dh = 720;
+      if (mode != nullptr && mode->w > 0 && mode->h > 0) {
+        dw = mode->w;
+        dh = mode->h;
+      }
+      const int h_by_w = dw * 9 / 16;
+      target_h = h_by_w <= dh ? h_by_w : dh;
+    } else {
+      target_h = static_cast<int>(setting);
+    }
+    if (target_h < 480) {
+      target_h = 480;
+    }
+    int target_w = target_h * 16 / 9;
+    target_w = (target_w / 2) * 2;
+    target_h = (target_h / 2) * 2;
+    ui_->set_logical_size(target_w, target_h);
+  }
   ui_->set_status_text(EMERALD_VERSION_TEXT);
   ui::register_views(*ui_, &versions_view_, &workshop_view_, &pck_editor_view_,
                      &col_editor_view_, &arc_editor_view_, &grf_editor_view_,
@@ -405,6 +433,11 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   };
   services.focus_scope = [p = ui_.get()](const std::string &id) {
     p->set_focus_scope(id);
+  };
+  services.set_logical_size = [this](int width, int height) {
+    if (ui_ != nullptr) {
+      ui_->set_logical_size(width, height);
+    }
   };
   services.read_text_input = [p = ui_.get()] { return p->text_result(); };
   services.text_edited = [p = ui_.get()] { return p->text_edited(); };

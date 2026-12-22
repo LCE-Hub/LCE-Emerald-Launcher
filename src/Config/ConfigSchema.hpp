@@ -77,6 +77,7 @@ struct AppConfig {
   std::optional<bool> bedrock_enabled;
   std::optional<std::uint32_t> music_vol;
   std::optional<std::uint32_t> sfx_vol;
+  std::optional<std::uint32_t> ui_resolution;
   std::optional<bool> legacy_mode;
   std::optional<bool> skip_intro;
   std::optional<bool> mangohud_enabled;

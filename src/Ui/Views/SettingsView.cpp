@@ -1,5 +1,6 @@
 #include "Ui/Views/SettingsView.hpp"
 #include "Audio/AudioEngine.hpp"
+#include <SDL3/SDL.h>
 #include "Config/ConfigStore.hpp"
 #include "Launch/LaunchService.hpp"
 #include "Core/Log.hpp"
@@ -88,11 +89,13 @@ Json row_toggle(std::string label, bool state, std::string onclick) {
   return row;
 }
 
-Json row_slider(std::string label, int value, std::string onchange) {
+Json row_slider(std::string label, int value, std::string onchange, int min = 0, int max = 100) {
   Json row = Json::object();
   row["label"] = std::move(label);
   row["value"] = std::to_string(value);
   row["onchange"] = std::move(onchange);
+  row["min"] = std::to_string(min);
+  row["max"] = std::to_string(max);
   row["isSlider"] = true;
   return row;
 }
@@ -341,6 +344,17 @@ Json SettingsView::data(const UiServices &services) const {
       items.push_back(row_button(translate(services, "settings.launcherData"),
                                  "settings.cat:data", true));
     } else if (launcher_sub_ == LauncherSub::Display) {
+      {
+        const std::uint32_t res = config.ui_resolution.value_or(0);
+        int res_index = 0;
+        if (res == 720) res_index = 1;
+        else if (res == 900) res_index = 2;
+        else if (res == 1080) res_index = 3;
+        else if (res == 1440) res_index = 4;
+        else if (res == 2160) res_index = 5;
+        static const char *labels[] = {"Auto (Monitor)", "1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"};
+        items.push_back(row_slider(std::string("UI Resolution: ") + labels[res_index], res_index, "settings.uires", 0, 5));
+      }
 #if !defined(__ANDROID__)
       items.push_back(
           row_toggle(translate(services, "settings.startInFullscreen"),
@@ -589,6 +603,39 @@ bool SettingsView::action(std::string_view name, UiServices &services) {
       services.audio->play_press();
     }
     services.config->save();
+    return true;
+  }
+  if (starts_with(name, "settings.uires:")) {
+    const int value =
+        std::clamp(std::atoi(std::string(name.substr(15)).c_str()), 0, 5);
+    static const std::uint32_t heights[] = {0, 720, 900, 1080, 1440, 2160};
+    const std::uint32_t h = heights[value];
+    config.ui_resolution = h;
+    services.config->save();
+    if (services.set_logical_size) {
+      int target_h = 720;
+      if (h == 0) {
+        SDL_DisplayID display = SDL_GetPrimaryDisplay();
+        const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(display);
+        int dw = 1280;
+        int dh = 720;
+        if (mode != nullptr && mode->w > 0 && mode->h > 0) {
+          dw = mode->w;
+          dh = mode->h;
+        }
+        const int h_by_w = dw * 9 / 16;
+        target_h = h_by_w <= dh ? h_by_w : dh;
+      } else {
+        target_h = static_cast<int>(h);
+      }
+      if (target_h < 480) {
+        target_h = 480;
+      }
+      int target_w = target_h * 16 / 9;
+      target_w = (target_w / 2) * 2;
+      target_h = (target_h / 2) * 2;
+      services.set_logical_size(target_w, target_h);
+    }
     return true;
   }
   if (name == "settings.track") {

@@ -3,6 +3,7 @@
 #include "Skins/SkinUiState.hpp"
 #include "lazuli/Element.hpp"
 #include "lazuli/Render/SdlRenderer.hpp"
+#include "lazuli/Style.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cmath>
@@ -563,9 +564,9 @@ private:
   float parse_scale() const {
     const std::string &value = attribute("scale");
     if (value.empty()) {
-      return 8.0F;
+      return 8.0F * lazuli::style_scale();
     }
-    return std::max(1.0F, static_cast<float>(std::atoi(value.c_str())));
+    return std::max(1.0F, static_cast<float>(std::atoi(value.c_str()))) * lazuli::style_scale();
   }
 
   void paint_line(skins::SkinUiState &state, int x0, int y0, int x1,
