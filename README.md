@@ -271,7 +271,7 @@ xattr -cr /path/to/Emerald\ Legacy\ Launcher.app
 - **DaPogLord** - Help with a lot of Emerald's update artwork
 - **Dllie/LCEGuys** - A lot of Workshop content and help with Beta Testing
 
-<img height="150" src="https://raw.githubusercontent.com/LCE-Hub/LCE-Emerald-Launcher/refs/heads/main/no-ai.png" alt="Emerald Launcher was created with zero  Generative AI. Support the humans!">
+<img height="120" src="https://raw.githubusercontent.com/LCE-Hub/lce-hub.github.io/refs/heads/main/no-ai.png" alt="Emerald Launcher was created with zero  Generative AI. Support the humans!">
 
 ---
 
