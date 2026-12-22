@@ -129,8 +129,8 @@ constexpr AnimFlagDef kAnimFlags[32] = {
     {"01: Static arms", 0x1U},
     {"01: Zombie arms", 0x2U},
     {"01: Static legs", 0x4U},
-    {"01: Bad Santa", 0x8U},
-    {"02: Unknown", 0x10U},
+    {"01: Idle sitting animation", 0x8U}, //neo: thanks MayNL for the actual name of it!
+    {"02: Override Custom Skin Animation", 0x10U},
     {"02: Synced legs", 0x20U},
     {"02: Synced arms", 0x40U},
     {"02: Statue of Lib", 0x80U},

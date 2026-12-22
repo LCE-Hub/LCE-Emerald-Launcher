@@ -68,9 +68,13 @@ bool sync_skin_pck(const config::AppConfig &config,
   }
 
   const bool is_modern_height = skin->height == 64;
-  const char *anim_value =
-      slim ? (edition_not_support_slim_skins ? "0x00041800" : "0x00080000")
-           : (is_modern_height ? "0x00040000" : "0x00000000");
+  const char *anim_value = //neo: bit 5 is always on here to override custom skin animation, i also wrote the bit numbers below to remember them, refer to src/Ui/Views/PckEditorView.cpp for their names
+      slim ? (edition_not_support_slim_skins
+              ? "0x00041810" // bit 5, 12, 13 and 19
+              : "0x00080010") // bit 5 and 20
+           : (is_modern_height
+              ? "0x00040010" // bit 5 and 19
+              : "0x00000010");
 
   std::vector<formats::PckProperty> boxes;
   if (slim && edition_not_support_slim_skins) {
