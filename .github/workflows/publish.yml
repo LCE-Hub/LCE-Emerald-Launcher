@@ -274,7 +274,7 @@ jobs:
             base-devel cmake ninja pkgconf nodejs wget patchelf zsync \
             curl libarchive sqlite freetype2 harfbuzz \
             alsa-lib libpulse libx11 libxext libxrandr libxcursor libxfixes \
-            libxi libxss libxtst libxkbcommon libdrm libgbm mesa libglvnd \
+            libxi libxss libxtst libxkbcommon libdrm mesa libglvnd \
             dbus libpipewire wayland libdecor liburing
       - name: download GoldMapper
         uses: actions/download-artifact@v4
@@ -307,6 +307,7 @@ jobs:
           path: pkg/AppImage/dist/*.AppImage*
 
   build-flatpak:
+    needs: [build-goldmapper]
     runs-on: ubuntu-latest
     container:
       image: bilelmoussaoui/flatpak-github-actions:freedesktop-24.08
@@ -315,6 +316,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
+      - name: download GoldMapper
+        uses: actions/download-artifact@v4
+        with:
+          name: goldmapper
+          path: resources
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: emerald.flatpak
