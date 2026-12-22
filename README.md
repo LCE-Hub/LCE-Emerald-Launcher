@@ -259,15 +259,17 @@ xattr -cr /path/to/Emerald\ Legacy\ Launcher.app
 - **The Emerald Team** - Technical development and maintenance
 - **4J Studios & Mojang** - Original creators of Legacy Console Edition
 - **The LCE Community** - Research and foundations for LCE on PC
+- **[LCERD](https://github.com/LCERD)** - Research on LCE formats (especially PCK!! thank you so much LCERD!)
+- **[MayNL](https://maynl.com)** - Her research on [LCE ANIM values](https://www.maynl.com/lce/anim/) and [Quiver](https://github.com/LCERD/Quiver)/[PCK Studio](https://github.com/LCERD/PCK-Studio) (which were used as a base for the PCK Editor)
 - **Str1k3r** - Original creator of LCEOnline
 - **DTention** - Original creator of [LCE-Save-Converter](https://github.com/dtentiion/LCE-Save-Converter)
 - **dydymiku** - French translation
 - **Hvrket** - Russian translation
 - **HuntedRaven (Quinn)** - Homebrew, Nix and Gentoo packaging
 - **AntiApple4life** - AUR packaging
-- **Lilliethelily**: LCEOnline and Cafeberry Artwork
-- **DaPogLord**: Help with a lot of Emerald's update artwork
-- **Dllie/LCEGuys**: A lot of Workshop content and help with Beta Testing
+- **Lilliethelily** - LCEOnline and Cafeberry Artwork
+- **DaPogLord** - Help with a lot of Emerald's update artwork
+- **Dllie/LCEGuys** - A lot of Workshop content and help with Beta Testing
 
 <img height="150" src="https://raw.githubusercontent.com/LCE-Hub/LCE-Emerald-Launcher/refs/heads/main/no-ai.png" alt="Emerald Launcher was created with zero  Generative AI. Support the humans!">
 
