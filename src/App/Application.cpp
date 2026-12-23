@@ -15,6 +15,7 @@
 #include "Ui/Views/GrfEditorView.hpp"
 #include "Ui/Views/LocEditorView.hpp"
 #include "Ui/Views/OptionsEditorView.hpp"
+#include "Ui/Views/OverlayView.hpp"
 #include "Ui/Views/PckEditorView.hpp"
 #include "Ui/Views/VersionsView.hpp"
 #include "Ui/Views/WorkshopView.hpp"
@@ -312,7 +313,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   ui_->set_status_text(EMERALD_VERSION_TEXT);
   ui::register_views(*ui_, &versions_view_, &workshop_view_, &pck_editor_view_,
                      &col_editor_view_, &arc_editor_view_, &grf_editor_view_,
-                              &loc_editor_view_, &options_editor_view_);
+                     &loc_editor_view_, &options_editor_view_, &overlay_view_);
   ui::UiServices &services = ui_services_;
   services.config = &config_;
   services.playtime = &playtime_;
@@ -427,6 +428,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
     p->set_language(language);
   };
   services.reset_focus = [p = ui_.get()] { p->reset_focus(); };
+  services.invalidate = [p = ui_.get()] { p->invalidate(); };
   services.tooltip_set = [p = ui_.get()] { return p->tooltip_set(); };
   services.focus_element = [p = ui_.get()](const std::string &id) {
     p->focus_element(id);
@@ -753,6 +755,10 @@ void Application::render() {
       options_editor_view_->consume_file_picks(ui_services_)) {
     ui_->invalidate();
   }
+  if (overlay_view_ != nullptr &&
+      overlay_view_->consume_game_log_save(ui_services_)) {
+    ui_->invalidate();
+  }
   if (skins::SkinUiState::instance().sync_needed) {
     skins::SkinUiState::instance().sync_needed = false;
     skins::sync_skin_pck(config_.data(), public_root_,
@@ -922,6 +928,14 @@ void Application::render() {
     }
   }
   ui_->render();
+  const bool game_log_shown = launch_.show_log();
+  if (game_log_shown != game_log_shown_) {
+    game_log_shown_ = game_log_shown;
+    if (game_log_shown) {
+      std::string error;
+      ui_->emulate_input({"SCROLL", "-100000"}, error); //neo: TODO: fix this as it apparently doesn't work
+    }
+  }
 }
 
 int Application::run(const std::vector<std::string_view>& args) {

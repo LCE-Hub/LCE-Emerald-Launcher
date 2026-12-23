@@ -31,6 +31,7 @@ class ColEditorView;
 class GrfEditorView;
 class LocEditorView;
 class OptionsEditorView;
+class OverlayView;
 class PckEditorView;
 class VersionsView;
 class WorkshopView;
@@ -78,6 +79,7 @@ private:
   ui::GrfEditorView *grf_editor_view_ = nullptr;
   ui::LocEditorView *loc_editor_view_ = nullptr;
   ui::OptionsEditorView *options_editor_view_ = nullptr;
+  ui::OverlayView *overlay_view_ = nullptr;
   ui::UiServices ui_services_;
   ui::ClickVfx click_vfx_;
   std::vector<SDL_Gamepad *> gamepads_;
@@ -93,6 +95,7 @@ private:
   uint64_t lce_revision_ = 0;
   uint64_t update_revision_ = 0;
   uint64_t workshop_revision_ = 0;
+  bool game_log_shown_ = false;
   std::filesystem::path public_root_;
   std::map<std::string, instances::DownloadState> download_states_;
   std::vector<instances::DownloadInfo> download_snapshots_;

@@ -72,7 +72,87 @@
       color: #333333;
       width: 282px;
     }
+    .gamelog-backdrop {
+      position: absolute;
+      left: 0px;
+      top: 0px;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      align: center;
+      justify: center;
+    }
+    .gamelog-panel {
+      width: 640px;
+      max-width: 92%;
+      padding: 20px;
+      border-image: url(/images/options_background.png) 4 fill / 12px;
+      border-width: 12px;
+      font-size: 14px;
+      color: #333333;
+      align: center;
+    }
+    .gamelog-title {
+      width: 100%;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333333;
+      text-shadow: #3f3f3f 1px 1px;
+      margin-bottom: 12px;
+      padding: 0px 8px;
+    }
+    .gamelog-truncated {
+      width: 100%;
+      font-size: 14px;
+      color: #666666;
+      margin-bottom: 12px;
+      padding: 0px 8px;
+    }
+    .gamelog-scroll {
+      width: 100%;
+      height: 400px;
+      background: rgba(0, 0, 0, 0.75);
+      border-width: 2px;
+      border-color: #555555;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .gamelog-lines { width: 100%; gap: 0px; }
+    .gamelog-line {
+      width: 100%;
+      font-family: fonts/Mojangles.ttf;
+      font-size: 12px;
+      line-height: 19px;
+    }
+    .gamelog-actions {
+      width: 100%;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 0px 8px;
+    }
+    .gamelog-btn {
+      flex: 1;
+      height: 40px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+      color: #ffffff;
+      font-size: 18px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .gamelog-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .gamelog-feedback {
+      width: 100%;
+      font-size: 14px;
+      color: #333333;
+      text-align: center;
+    }
   </style>
+  <template name="GameLogLine">
+    <label class="gamelog-line" text="{{text}}" color="{{color}}" />
+  </template>
   <template name="DownloadEntry">
     <column class="dl-entry">
       <row align="center" gap="4px" width="100%">
@@ -100,27 +180,60 @@
     </row>
   </template>
   <view id="overlay">
-    <column id="download-panel" class="overlay-panel" style="position:absolute;left:848px;top:16px;width:400px" if="{{showDownloads}}">
+    <column
+            id="download-panel"
+            class="overlay-panel"
+            style="position:absolute;left:848px;top:16px;width:400px"
+            if="{{showDownloads}}"
+        >
       <column class="dl-header">
         <label class="dl-title" text="{{t:download.title}}" />
       </column>
       <scroll class="dl-list" width="100%" max-height="260px" hide-partial="true">
         <column width="100%" gap="6px" foreach="{{downloads}}" as="dl">
-          <use template="DownloadEntry"
-            id="{{dl.id}}"
-            name="{{dl.name}}"
-            icon="{{dl.icon}}"
-            percent="{{dl.percent}}"
-            percentText="{{dl.percentText}}" />
+          <use
+                        template="DownloadEntry"
+                        id="{{dl.id}}"
+                        name="{{dl.name}}"
+                        icon="{{dl.icon}}"
+                        percent="{{dl.percent}}"
+                        percentText="{{dl.percentText}}"
+                    />
         </column>
       </scroll>
     </column>
-    <column class="toast-container" style="position:absolute;left:868px;top:16px;width:380px" gap="8px" if="{{showToasts}}" foreach="{{toasts}}" as="toast">
-      <use template="ToastEntry"
-        id="{{toast.id}}"
-        title="{{toast.title}}"
-        message="{{toast.message}}"
-        icon="{{toast.icon}}" />
+    <column
+            class="toast-container"
+            style="position:absolute;left:868px;top:16px;width:380px"
+            gap="8px"
+            if="{{showToasts}}"
+            foreach="{{toasts}}"
+            as="toast"
+        >
+      <use template="ToastEntry" id="{{toast.id}}" title="{{toast.title}}" message="{{toast.message}}" icon="{{toast.icon}}" />
+    </column>
+    <column if="{{showGameLog}}" class="gamelog-backdrop" onclick="gamelog.close">
+      <column class="gamelog-panel" onclick="lazuli.modal.block">
+        <label class="gamelog-title" text="{{t:modals.gameLog.title}}" />
+        <label if="{{showLogTruncated}}" class="gamelog-truncated" text="{{showingLastText}}" />
+        <scroll class="gamelog-scroll" hcap="true">
+          <column class="gamelog-lines" foreach="{{logLines}}" as="line">
+            <use template="GameLogLine" text="{{line.text}}" color="{{line.color}}" />
+          </column>
+        </scroll>
+        <row class="gamelog-actions">
+          <button class="gamelog-btn" onclick="gamelog.save">
+            <label text="{{t:modals.gameLog.saveAsFile}}" />
+          </button>
+          <button class="gamelog-btn" onclick="gamelog.copy">
+            <label text="{{t:modals.gameLog.copy}}" />
+          </button>
+          <button class="gamelog-btn" onclick="gamelog.close">
+            <label text="{{t:modals.gameLog.close}}" />
+          </button>
+        </row>
+        <label if="{{logFeedback}}" class="gamelog-feedback" text="{{logFeedback}}" />
+      </column>
     </column>
   </view>
 </ui>
