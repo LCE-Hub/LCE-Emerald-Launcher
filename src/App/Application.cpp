@@ -457,7 +457,7 @@ bool Application::initialize(const std::vector<std::string_view>& args) {
   }
   ui_->set_language(config_.data().language.value_or("en"));
   edb_ = std::make_unique<edb::Server>();
-  edb::register_commands(*edb_, *ui_);
+  edb::register_commands(*edb_, *ui_, lce_online_);
   launch_.set_edb_token(edb_->token());
   if (!edb_->start()) {
     core::warn("edb: server unavailable");

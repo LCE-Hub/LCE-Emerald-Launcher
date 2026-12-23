@@ -7,6 +7,6 @@
     }
 </style>
 <template name="TextInput">
-<textinput class="textinput" label="{{label}}" value="{{value}}" onsubmit="{{onsubmit}}" multiline="{{multiline}}" width="600px"/>
+<textinput id="{{id}}" class="textinput" label="{{label}}" value="{{value}}" onsubmit="{{onsubmit}}" multiline="{{multiline}}" width="600px" font-size="18px"/>
 </template>
 </ui>

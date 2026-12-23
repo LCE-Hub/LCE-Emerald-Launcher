@@ -127,6 +127,7 @@ Json row_text(std::string label, std::string value, std::string onsubmit) {
   Json row = Json::object();
   row["label"] = std::move(label);
   row["value"] = std::move(value);
+  row["id"] = onsubmit;
   row["onsubmit"] = std::move(onsubmit);
   row["isText"] = true;
   return row;
@@ -744,8 +745,10 @@ bool SettingsView::action(std::string_view name, UiServices &services) {
   }
 
   if (name == "settings.proxy") {
-    const std::string value =
-        trimmed(modal_text(services, config.http_proxy.value_or("")));
+    std::string value = services.read_text_input
+                            ? services.read_text_input()
+                            : config.http_proxy.value_or("");
+    value = trimmed(value);
     if (value.empty()) {
       config.http_proxy.reset();
     } else {

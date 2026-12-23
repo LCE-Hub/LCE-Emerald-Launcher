@@ -1,5 +1,7 @@
 #include "EDB/Commands.hpp"
+#include "Core/Json.hpp"
 #include "Core/Log.hpp"
+#include "Net/LceOnline.hpp"
 #include "lazuli/Notifications.hpp"
 #include "lazuli/UiSystem.hpp"
 #include <algorithm>
@@ -19,7 +21,7 @@ std::string lowercase(std::string value) {
 }
 } // namespace
 
-void register_commands(Server &server, lazuli::UiSystem &ui) {
+void register_commands(Server &server, lazuli::UiSystem &ui, emerald::lce::LceOnlineService &lce) {
   server.bind("LIST",
               [server = &server](const Command &command,
                                  std::vector<Task> &) -> Reply {
@@ -290,6 +292,96 @@ void register_commands(Server &server, lazuli::UiSystem &ui) {
                   return {false, result.substr(4)};
                 }
                 return {true, "ok"};
+              });
+  server.bind("MP_HOST",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: MP_HOST"};
+                }
+                const auto snap = lce.snapshot();
+                if (!snap.signed_in) {
+                  return {false, "not signed in"};
+                }
+                lce.start_hosting();
+                return {true, "ok"};
+              });
+  server.bind("MP_STOPHOST",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: MP_STOPHOST"};
+                }
+                lce.stop_hosting();
+                return {true, "ok"};
+              });
+  server.bind("MP_INVITE",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (command.args.size() != 1) {
+                  return {false, "usage: MP_INVITE <username>"};
+                }
+                const auto snap = lce.snapshot();
+                if (!snap.signed_in) {
+                  return {false, "not signed in"};
+                }
+                lce.send_invite(command.args[0]);
+                return {true, "queued"};
+              });
+  server.bind("MP_JOIN",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (command.args.size() < 1 || command.args.size() > 2) {
+                  return {false, "usage: MP_JOIN <from> [inviteid]"};
+                }
+                const auto snap = lce.snapshot();
+                if (!snap.signed_in) {
+                  return {false, "not signed in"};
+                }
+                const std::string &from = command.args[0];
+                std::string invite_id =
+                    command.args.size() == 2 ? command.args[1] : std::string{};
+                if (invite_id.empty()) {
+                  for (const auto &invite : snap.invites) {
+                    if (invite.from_username == from) {
+                      invite_id = invite.id;
+                      break;
+                    }
+                  }
+                }
+                if (invite_id.empty()) {
+                  return {false, "invite not found"};
+                }
+                lce.accept_invite(from, invite_id);
+                return {true, "queued"};
+              });
+  server.bind("MP_FRIENDSLIST",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: MP_FRIENDSLIST"};
+                }
+                const auto snap = lce.snapshot();
+                nlohmann::json names = nlohmann::json::array();
+                for (const auto &friend_entry : snap.friends) {
+                  names.push_back(friend_entry.username);
+                }
+                return {true, names.dump()};
+              });
+  server.bind("MP_INVITELIST",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: MP_INVITELIST"};
+                }
+                const auto snap = lce.snapshot();
+                nlohmann::json names = nlohmann::json::array();
+                for (const auto &invite : snap.invites) {
+                  names.push_back(invite.from_username);
+                }
+                return {true, names.dump()};
+              });
+  server.bind("MP_USERNAME",
+              [&lce](const Command &command, std::vector<Task> &) -> Reply {
+                if (!command.args.empty()) {
+                  return {false, "usage: MP_USERNAME"};
+                }
+                const auto snap = lce.snapshot();
+                return {true, snap.username};
               });
 }
 } // namespace emerald::edb

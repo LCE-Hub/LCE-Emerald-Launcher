@@ -155,6 +155,7 @@
             <use
                             template="TextInput"
                             if="{{item.isText}}"
+                            id="{{item.id}}"
                             label="{{item.label}}"
                             value="{{item.value}}"
                             onsubmit="{{item.onsubmit}}"

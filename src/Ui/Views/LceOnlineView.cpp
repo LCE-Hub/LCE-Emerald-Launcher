@@ -265,28 +265,27 @@ bool LceOnlineView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (verb == "lceonline.auth.username") {
-    const std::string value = services.read_text_input();
-    if (!value.empty() || (services.text_edited != nullptr && services.text_edited())) {
-      auth_username_ = value;
+    if (services.read_text_input) {
+      auth_username_ = services.read_text_input();
     }
     auth_error_.clear();
     return true;
   }
   if (verb == "lceonline.auth.password") {
-    const std::string value = services.read_text_input();
-    if (!value.empty() || (services.text_edited != nullptr && services.text_edited())) {
-      auth_password_ = value;
+    if (services.read_text_input) {
+      auth_password_ = services.read_text_input();
     }
     auth_error_.clear();
     return true;
   }
   if (verb == "lceonline.auth.submit") {
-    if (services.text_edited != nullptr && services.text_edited()) {
+    if (services.text_edited != nullptr && services.text_edited() &&
+        services.read_text_input != nullptr) {
       const std::string value = services.read_text_input();
-      if (auth_password_.empty()) {
-        auth_password_ = value;
-      } else if (auth_username_.empty()) {
+      if (auth_username_.empty()) {
         auth_username_ = value;
+      } else if (auth_password_.empty()) {
+        auth_password_ = value;
       }
     }
     if (auth_username_.empty() || auth_password_.empty()) {
