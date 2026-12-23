@@ -184,7 +184,6 @@ bool open_path(const std::filesystem::path &path) {
 #else
       execlp("xdg-open", "xdg-open", text.c_str(), static_cast<char *>(nullptr));
 #endif
-      //neo: TODO: windows
       _exit(127);
     }
     _exit(0);

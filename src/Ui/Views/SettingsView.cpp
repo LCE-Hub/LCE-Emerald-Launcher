@@ -1,6 +1,8 @@
 #include "Ui/Views/SettingsView.hpp"
 #include "Audio/AudioEngine.hpp"
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_video.h>
 #include "Config/ConfigStore.hpp"
 #include "Launch/LaunchService.hpp"
 #include "Core/Log.hpp"
@@ -9,15 +11,36 @@
 #include "Platform/AndroidBridge.hpp"
 #include "Platform/Platform.hpp"
 #include "Core/Paths.hpp"
+#include "Core/Fs.hpp"
 #include "Ui/EditionResolver.hpp"
 #include "lazuli/I18n.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <mutex>
 #include <numeric>
 #include <unordered_map>
 namespace emerald::ui {
 namespace {
+std::optional<SettingsView::PendingPick> g_pick;
+std::mutex g_pick_mutex;
+void SDLCALL pick_callback(void *userdata, const char *const *filelist, int) {
+  const auto kind = static_cast<SettingsView::PendingPick::Kind>(
+      reinterpret_cast<std::intptr_t>(userdata));
+  if (filelist == nullptr || filelist[0] == nullptr) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(g_pick_mutex);
+  g_pick = SettingsView::PendingPick{kind, std::string(filelist[0])};
+}
+
+SDL_Window *active_window() { //neo: see, sharkpup? thats how you do it
+  int count = 0;
+  SDL_Window **windows = SDL_GetWindows(&count);
+  SDL_Window *window = count > 0 ? windows[0] : nullptr;
+  SDL_free(windows);
+  return window;
+}
 using Replacements = std::vector<std::pair<std::string, std::string>>;
 std::string replace_all(std::string text, const Replacements &replacements) {
   for (const auto &[token, value] : replacements) {
@@ -483,6 +506,54 @@ Json SettingsView::data(const UiServices &services) const {
   return data;
 }
 
+bool SettingsView::consume_file_picks(UiServices &services) {
+  std::optional<PendingPick> pick;
+  {
+    std::lock_guard<std::mutex> lock(g_pick_mutex);
+    pick = std::move(g_pick);
+    g_pick.reset();
+  }
+  if (!pick.has_value() || pick->path.empty() || services.config == nullptr) {
+    return false;
+  }
+  if (pick->kind == PendingPick::Kind::Export) {
+    const bool ok =
+        core::write_file_atomic(pick->path, services.config->export_pretty());
+    if (services.notify != nullptr) {
+      if (ok) {
+        services.notify("Settings exported", pick->path, ToastVariant::Update, "");
+      } else {
+        services.notify("Export failed", pick->path, ToastVariant::Error, "");
+      }
+    }
+    return true;
+  }
+  if (pick->kind == PendingPick::Kind::Import) {
+    auto contents = core::read_file(pick->path);
+    if (!contents.has_value()) {
+      if (services.notify != nullptr) {
+        services.notify("Import failed", pick->path, ToastVariant::Error, "");
+      }
+      return true;
+    }
+    std::string error;
+    if (!services.config->import_from_string(*contents, error)) {
+      if (services.notify != nullptr) {
+        services.notify("Import failed", error, ToastVariant::Error, "");
+      }
+      return true;
+    }
+    if (services.change_language) {
+      services.change_language(services.config->data().language.value_or("en"));
+    }
+    if (services.notify != nullptr) {
+      services.notify("Settings imported", pick->path, ToastVariant::Update, "");
+    }
+    return true;
+  }
+  return false;
+}
+
 bool SettingsView::action(std::string_view name, UiServices &services) {
   if (services.config == nullptr) {
     return false;
@@ -842,6 +913,24 @@ bool SettingsView::action(std::string_view name, UiServices &services) {
     if (services.change_language) {
       services.change_language(language);
     }
+    return true;
+  }
+
+  if (name == "settings.export") {
+    SDL_DialogFileFilter filters[] = {{"JSON file", "json"}, {"All files", "*"}};
+    SDL_ShowSaveFileDialog(
+        pick_callback,
+        reinterpret_cast<void *>(static_cast<std::intptr_t>(PendingPick::Kind::Export)),
+        active_window(), filters, 2, "emerald-settings.json");
+    return true;
+  }
+
+  if (name == "settings.import") {
+    SDL_DialogFileFilter filters[] = {{"JSON file", "json"}, {"All files", "*"}};
+    SDL_ShowOpenFileDialog(
+        pick_callback,
+        reinterpret_cast<void *>(static_cast<std::intptr_t>(PendingPick::Kind::Import)),
+        active_window(), filters, 2, nullptr, false);
     return true;
   }
 

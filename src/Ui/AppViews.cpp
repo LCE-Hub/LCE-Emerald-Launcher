@@ -63,7 +63,8 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
                     GrfEditorView **grf_editor_view,
                     LocEditorView **loc_editor_view,
                     OptionsEditorView **options_editor_view,
-                    OverlayView **overlay_view) {
+                    OverlayView **overlay_view,
+                    SettingsView **settings_view) {
   auto overlay = std::make_unique<OverlayView>();
   OverlayView *overlay_ptr = overlay.get();
   ui.register_screen(std::move(overlay));
@@ -71,7 +72,11 @@ void register_views(lazuli::UiSystem &ui, VersionsView **versions_view,
     *overlay_view = overlay_ptr;
   }
   register_view(ui, std::make_unique<HomeView>(), overlay_ptr);
-  register_view(ui, std::make_unique<SettingsView>(), overlay_ptr);
+  auto settings = std::make_unique<SettingsView>();
+  if (settings_view != nullptr) {
+    *settings_view = settings.get();
+  }
+  register_view(ui, std::move(settings), overlay_ptr);
   register_view(ui, std::make_unique<SetupView>(), overlay_ptr);
   auto versions = std::make_unique<VersionsView>();
   if (versions_view != nullptr) {

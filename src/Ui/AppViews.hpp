@@ -8,6 +8,7 @@ class LocEditorView;
 class OptionsEditorView;
 class OverlayView;
 class PckEditorView;
+class SettingsView;
 class VersionsView;
 class WorkshopView;
 void register_views(lazuli::UiSystem &ui,
@@ -19,5 +20,6 @@ void register_views(lazuli::UiSystem &ui,
                     GrfEditorView **grf_editor_view = nullptr,
                     LocEditorView **loc_editor_view = nullptr,
                     OptionsEditorView **options_editor_view = nullptr,
-                    OverlayView **overlay_view = nullptr);
+                    OverlayView **overlay_view = nullptr,
+                    SettingsView **settings_view = nullptr);
 } // namespace emerald::ui

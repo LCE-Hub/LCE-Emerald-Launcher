@@ -1,16 +1,25 @@
 #pragma once
 #include "Ui/View.hpp"
+#include <filesystem>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 namespace emerald::ui {
 class SettingsView : public View {
 public:
+  struct PendingPick {
+    enum class Kind { Export, Import };
+    Kind kind = Kind::Export;
+    std::string path;
+  };
+
   std::string_view id() const override { return "settings"; }
   Json data(const UiServices &services) const override;
   bool action(std::string_view name, UiServices &services) override;
   void on_enter() override;
   bool on_escape(UiServices &services) override;
+  bool consume_file_picks(UiServices &services);
 
 private:
   enum class Menu { Main, Audio, Launcher, Game, Android, Language };

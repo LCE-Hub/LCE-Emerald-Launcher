@@ -33,6 +33,7 @@ class LocEditorView;
 class OptionsEditorView;
 class OverlayView;
 class PckEditorView;
+class SettingsView;
 class VersionsView;
 class WorkshopView;
 }
@@ -80,6 +81,7 @@ private:
   ui::LocEditorView *loc_editor_view_ = nullptr;
   ui::OptionsEditorView *options_editor_view_ = nullptr;
   ui::OverlayView *overlay_view_ = nullptr;
+  ui::SettingsView *settings_view_ = nullptr;
   ui::UiServices ui_services_;
   ui::ClickVfx click_vfx_;
   std::vector<SDL_Gamepad *> gamepads_;
