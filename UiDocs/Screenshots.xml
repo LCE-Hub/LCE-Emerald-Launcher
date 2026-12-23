@@ -1,0 +1,250 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .ss-grid { width: 100%; gap: 24px; padding: 24px; align: center; }
+    .ss-grid-row { width: 100%; gap: 24px; justify: center; }
+    .ss-card {
+      width: 270px;
+      height: 152px;
+      padding: 0;
+      background: rgba(0,0,0,0.4);
+      border-width: 2px;
+      border-color: #333333;
+    }
+    .ss-card:hover {
+      border-color: #ffff55;
+      background: rgba(0,0,0,0.5);
+    }
+    .ss-thumb { width: 100%; height: 148px; }
+    .ss-overlay-row {
+      width: 100%;
+      height: 24px;
+      margin-top: -30px;
+      padding: 0px 8px;
+      align: center;
+    }
+    .ss-logo { width: 24px; height: 24px; }
+    .ss-date-box {
+      background: rgba(0,0,0,0.6);
+      align: center;
+      padding: 4px;
+    }
+    .ss-date {
+      font-size: 10px;
+      color: #a0a0a0;
+      text-shadow: #1f1f1f 1px 1px;
+    }
+    .ss-empty { width: 100%; height: 420px; align: center; justify: center; gap: 12px; }
+    .ss-empty-title {
+      font-size: 24px;
+      color: #ffffff;
+      opacity: 0.4;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .ss-empty-sub {
+      font-size: 14px;
+      color: #ffffff;
+      opacity: 0.4;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+
+    .ss-backdrop {
+      position: absolute;
+      left: 0px;
+      top: 0px;
+      width: 1280px;
+      height: 720px;
+      background: rgba(0,0,0,0.85);
+      align: center;
+      justify: center;
+    }
+    .ss-modal {
+      width: 960px;
+      padding: 12px;
+      border-image: url(/images/frame_background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+      align: center;
+      gap: 12px;
+    }
+    .ss-preview {
+      width: 912px;
+      height: 513px;
+      background: rgba(0,0,0,0.6);
+      border-width: 2px;
+      border-color: #222222;
+      align: center;
+      justify: center;
+    }
+    .ss-preview-image { width: 100%; height: 100%; }
+    .ss-preview-meta {
+      position: absolute;
+      left: 0px;
+      bottom: 0px;
+      width: 100%;
+      height: 112px;
+      padding-left: 24px;
+      padding-right: 24px;
+      padding-bottom: 16px;
+      align: end;
+    }
+    .ss-preview-info { flex: 1; gap: 2px; align: end; }
+    .ss-preview-name {
+      width: 100%;
+      font-size: 22px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .ss-preview-date {
+      width: 100%;
+      font-size: 13px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+    .ss-preview-logo { width: 64px; height: 64px; }
+    .ss-actions {
+      width: 912px;
+      gap: 12px;
+      align: center;
+      justify: center;
+    }
+    .ss-action {
+      flex: 1;
+      height: 44px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .ss-action:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .ss-action-close { flex: 0; width: 192px; }
+    .ss-action-danger:hover { color: #ff5555; }
+
+    .ss-confirm {
+      width: 440px;
+      padding: 20px;
+      border-image: url(/images/frame_background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+      gap: 24px;
+      align: center;
+    }
+    .confirm-title {
+      width: 100%;
+      font-size: 22px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      text-align: center;
+    }
+    .confirm-actions { width: 100%; gap: 12px; }
+    .confirm-btn {
+      flex: 1;
+      height: 44px;
+      font-size: 18px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .confirm-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .confirm-btn-danger:hover { color: #ff5555; }
+  </style>
+  <view id="screenshots">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" justify="center">
+      <scroll width="1280px" height="648px" hide-partial="true">
+        <column class="ss-grid" width="100%">
+          <column if="{{empty}}" class="ss-empty">
+            <label class="ss-empty-title" text="{{t:screenshots.noScreenshots}}" />
+            <label class="ss-empty-sub" text="{{t:screenshots.takeInGameWithF2}}" />
+          </column>
+          <row foreach="{{rows}}" as="row" class="ss-grid-row">
+            <column if="{{row.has0}}" class="ss-card" onclick="{{row.c0.action}}">
+              <image class="ss-thumb" src="{{row.c0.path}}" fit="cover" />
+              <row class="ss-overlay-row">
+                <image if="{{row.c0.hasLogo}}" class="ss-logo" src="{{row.c0.logo}}" fit="contain" />
+                <column flex="1" />
+                <column class="ss-date-box"><label class="ss-date" text="{{row.c0.date}}" /></column>
+              </row>
+            </column>
+            <column if="{{row.has1}}" class="ss-card" onclick="{{row.c1.action}}">
+              <image class="ss-thumb" src="{{row.c1.path}}" fit="cover" />
+              <row class="ss-overlay-row">
+                <image if="{{row.c1.hasLogo}}" class="ss-logo" src="{{row.c1.logo}}" fit="contain" />
+                <column flex="1" />
+                <column class="ss-date-box"><label class="ss-date" text="{{row.c1.date}}" /></column>
+              </row>
+            </column>
+            <column if="{{row.has2}}" class="ss-card" onclick="{{row.c2.action}}">
+              <image class="ss-thumb" src="{{row.c2.path}}" fit="cover" />
+              <row class="ss-overlay-row">
+                <image if="{{row.c2.hasLogo}}" class="ss-logo" src="{{row.c2.logo}}" fit="contain" />
+                <column flex="1" />
+                <column class="ss-date-box"><label class="ss-date" text="{{row.c2.date}}" /></column>
+              </row>
+            </column>
+            <column if="{{row.has3}}" class="ss-card" onclick="{{row.c3.action}}">
+              <image class="ss-thumb" src="{{row.c3.path}}" fit="cover" />
+              <row class="ss-overlay-row">
+                <image if="{{row.c3.hasLogo}}" class="ss-logo" src="{{row.c3.logo}}" fit="contain" />
+                <column flex="1" />
+                <column class="ss-date-box"><label class="ss-date" text="{{row.c3.date}}" /></column>
+              </row>
+            </column>
+          </row>
+        </column>
+      </scroll>
+    </column>
+    <column if="{{showSelectionModal}}" class="ss-backdrop" onclick="screenshots.close">
+      <column class="ss-modal" onclick="lazuli.modal.block">
+        <column class="ss-preview">
+          <image if="{{hasSelection}}" class="ss-preview-image" src="{{selected.path}}" fit="contain" />
+          <row class="ss-preview-meta">
+            <column class="ss-preview-info">
+              <label class="ss-preview-name" text="{{selected.name}}" />
+              <label class="ss-preview-date" text="{{selected.date}}" />
+            </column>
+            <image if="{{selected.hasLogo}}" class="ss-preview-logo" src="{{selected.logo}}" fit="contain" />
+          </row>
+        </column>
+        <row class="ss-actions">
+          <button class="ss-action" onclick="screenshots.open_folder">
+            <label text="{{t:screenshots.openFolder}}" />
+          </button>
+          <button class="ss-action ss-action-danger" onclick="screenshots.delete">
+            <label text="{{t:screenshots.delete}}" />
+          </button>
+          <button class="ss-action ss-action-close" onclick="screenshots.close">
+            <label text="{{t:screenshots.close}}" />
+          </button>
+        </row>
+      </column>
+    </column>
+
+    <column if="{{deleteConfirm}}" class="ss-backdrop" onclick="screenshots.delete.cancel">
+      <column class="ss-confirm" onclick="lazuli.modal.block">
+        <label class="confirm-title" text="{{t:screenshots.deleteConfirm}}" />
+        <row class="confirm-actions">
+          <button class="confirm-btn" onclick="screenshots.delete.cancel">
+            <label text="{{t:common.cancel}}" />
+          </button>
+          <button class="confirm-btn confirm-btn-danger" onclick="screenshots.delete.confirm">
+            <label text="{{t:screenshots.delete}}" />
+          </button>
+        </row>
+      </column>
+    </column>
+  </view>
+</ui>

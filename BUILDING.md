@@ -1,19 +1,42 @@
 # Building Emerald Launcher
 ## Requirements
 
-- Node.js (and NPM)
-- Rust
-- WebKit2GTK-4.1 (GNU/Linux only)
-- WebKit (macOS only, preinstalled)
-- Microsoft Edge WebView2 Runtime (Windows only)
-- PNPM (optional, but recommended)
+- A C++ Compiler (clang++ or g++) that is compatible with C++20
+- CMake 3.24+
+- libcurl
+- libarchive
+- SQLite3 (only on GNU/Linux and macOS)
+- GNU Make (only for Flatpak)
+- LevelDB (only on Windows) <!--neo: TODO: implement leveldb -->
 - Windows, GNU/Linux or a macOS system.
+- `rpmbuild` (GNU/Linux only, only when building RPM)
 
 ## Building
 
 ```sh
-pnpm install  # or npm
-pnpm tauri build  # or npm
+cmake -S . -B build
+cmake --build build --parallel
+```
+
+## Packages
+
+Stage (basically copy the files) the launcher in `dist/` first (`emerald-legacy-launcher`, `README.md`, `LICENSE`), then run:
+
+```sh
+sh pkg/linux/deb.sh --version 2.0.0 --dist dist --out .
+sh pkg/linux/rpm.sh --version 2.0.0 --dist dist --out .
+```
+
+On macOS, build the `.app` bundle and run:
+
+```sh
+sh pkg/macos/build-dmg.sh --version 2.0.0 --arch arm64 --out .
+```
+
+On Windows, stage `dist/` with `emerald-legacy-launcher.exe`, its DLLs and optional docs, then build an MSI with WiX Toolset 3:
+
+```powershell
+pwsh pkg/windows/build-msi.ps1 -Version 2.0.0 -Dist dist -Out . -Arch x64
 ```
 
 ## macOS ARM Fix
@@ -31,18 +54,18 @@ codesign --force --deep --sign - "/path/to/Emerald\ Legacy\ Launcher.app"
 ## Flatpak
 
 ```sh
-pnpm flatpak  # or npm
+make -C flatpak
 ```
 
-## Gentoo
-
-A Portage overlay lives in [`gentoo/`](gentoo/). See the GNU/Linux installation section in [README.md](README.md).
-
 ## Android
+
+Requirements: Android SDK (`~/Android/Sdk`), Android NDK 28.2.13676358 (or set `ANDROID_NDK_HOME`), and a JDK (`adb` from platform-tools is used by `make install`).
 
 Building Emerald on Android is pretty easy,
 
 ```sh
-pnpm android:assets  #neo: fetches the rootfs and proton11
-pnpm tauri android build -t aarch64
+make -C android_extras assets  #neo: fetches the rootfs and proton11
+make -C android_extras build
 ```
+
+Extras: `make -C android_extras install` (install via adb), `make -C android_extras debug` (unsigned debug build), `make -C android_extras clean`.

@@ -1,0 +1,616 @@
+<ui xmlns="emerald" version="1">
+  <import href="Common/Buttons.xml" />
+  <style>
+    .pck-title {
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+    }
+    .pck-file-badge {
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #ffff55;
+      background: rgba(0, 0, 0, 0.45);
+      border-color: #444444;
+      border-width: 1px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .pck-panel {
+      border-image: url(/images/FJ_Panel9Grid.png) 32px fill / 20px;
+      border-width: 12px;
+    }
+    .pck-recess {
+      border-image: url(/images/FJ_PanelRecess.png) 12px fill / 12px;
+      border-width: 12px;
+    }
+    .pck-toolbar-btn {
+      height: 40px;
+      padding: 14px;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-toolbar-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-toolbar-btn-disabled {
+      opacity: 0.5;
+      color: #808080;
+    }
+    .pck-toolbar-btn-disabled:hover {
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      color: #808080;
+    }
+    .pck-clear-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-clear-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-row {
+      width: 100%;
+      padding: 4px 8px;
+      gap: 8px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-row:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .pck-row-active {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .pck-row-icon {
+      width: 22px;
+      height: 22px;
+    }
+    .pck-row-name {
+      width: 360px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-row:hover .pck-row-name {
+      color: #ffff55;
+    }
+    .pck-row-name-active {
+      color: #ffff55;
+    }
+    .pck-row-meta {
+      width: 360px;
+      font-size: 11px;
+      color: #a0a0a0;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-row-type {
+      width: 124px;
+      font-size: 11px;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: end;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-row-size {
+      width: 64px;
+      font-size: 11px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: end;
+    }
+    .pck-detail-label {
+      font-size: 12px;
+      color: #b0b0b0;
+      text-shadow: #3f3f3f 1px 1px;
+      text-transform: uppercase;
+    }
+    .pck-detail-value {
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .pck-selected-name {
+      width: 280px;
+      font-size: 16px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-selected-path {
+      width: 280px;
+      font-size: 11px;
+      color: #a0a0a0;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-action {
+      height: 36px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-action:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-action-active {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-action-danger {
+      color: #ff8080;
+    }
+    .pck-action-danger:hover {
+      color: #ff5555;
+    }
+    .pck-prop-row {
+      width: 100%;
+      padding: 6px;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      border-color: #444444;
+      border-width: 1px;
+    }
+    .pck-prop-key {
+      width: 224px;
+      font-size: 12px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-prop-val {
+      width: 224px;
+      font-size: 12px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .pck-small-btn {
+      height: 28px;
+      padding: 8px;
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-small-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 4px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-icon-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+    }
+    .pck-arrow-icon {
+      width: 14px;
+      height: 14px;
+    }
+    .pck-empty-icon {
+      width: 72px;
+      height: 72px;
+      opacity: 0.4;
+    }
+    .pck-empty-text {
+      font-size: 18px;
+      color: #cccccc;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .pck-empty-sub {
+      font-size: 14px;
+      color: #999999;
+      text-shadow: #3f3f3f 1px 1px;
+      text-align: center;
+    }
+    .pck-back {
+      width: 288px;
+      height: 48px;
+      font-size: 20px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 2px 2px;
+      border-image: url(/images/Layout_Button_Bmp.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-back:hover {
+      border-image: url(/images/Layout_Button_Over.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-modal-input {
+      width: 380px;
+      font-size: 16px;
+    }
+    .pck-modal-label {
+      font-size: 14px;
+      color: #333333;
+      text-align: center;
+    }
+    .pck-modal-type-btn {
+      width: 100%;
+      height: 36px;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+      border-image: url(/images/Button_Background.png) 13 13 13 13 fill / 13px;
+      border-width: 12px;
+    }
+    .pck-modal-type-btn:hover {
+      border-image: url(/images/button_highlighted.png) 13 13 13 13 fill / 13px;
+      color: #ffff55;
+    }
+    .pck-anim-box {
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      border-color: #3f3f3f;
+      border-width: 1px;
+    }
+    .pck-anim-title {
+      font-size: 11px;
+      color: #ffff55;
+      text-shadow: #3f3f3f 1px 1px;
+      text-transform: uppercase;
+    }
+    .pck-anim-flag {
+      height: 28px;
+      padding: 2px 4px;
+    }
+    .pck-anim-flag:hover .pck-checkbox {
+      background-image: url(/images/checkbox_highlighted.png);
+    }
+    .pck-checkmark {
+      position: absolute;
+      left: 1px;
+      top: -3px;
+      width: 26px;
+      height: 26px;
+    }
+    .pck-anim-label {
+      font-size: 13px;
+      color: #dddddd;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .pck-anim-label-active {
+      color: #ffff55;
+    }
+    .pck-anim-flag:hover .pck-anim-label {
+      color: #ffff55;
+    }
+  </style>
+  <view id="pck-editor">
+    <tooltip icon="A">{{t:common.select}}</tooltip>
+    <tooltip icon="B" action="@back">{{t:common.back}}</tooltip>
+    <column width="1280px" height="720px" align="center" padding="24 32 56 32" gap="8">
+      <row width="1216px" height="44px" align="center" gap="8">
+        <label class="pck-title" text="{{title}}" align="center" />
+        <label if="{{hasPck}}" class="pck-file-badge" text="{{openedName}}" align="center" />
+        <column flex="1" />
+        <button class="pck-toolbar-btn" onclick="pck.open" align="center">
+          <label text="{{openLabel}}" />
+        </button>
+        <button class="pck-toolbar-btn" onclick="pck.new" align="center">
+          <label text="{{newLabel}}" />
+        </button>
+        <button class="{{exportAllClass}}" onclick="pck.exportAll" align="center">
+          <label text="{{exportAllLabel}}" />
+        </button>
+        <button class="{{saveClass}}" onclick="pck.save" align="center">
+          <label text="{{saveLabel}}" />
+        </button>
+        <button if="{{hasPck}}" class="pck-toolbar-btn" onclick="pck.saveas" align="center">
+          <label text="{{saveAsLabel}}" />
+        </button>
+      </row>
+      <column if="{{noPck}}" class="pck-panel" width="1216px" height="518px" padding="10" align="center" justify="center">
+        <column class="pck-recess" width="100%" height="100%" align="center" justify="center" gap="16">
+          <image class="pck-empty-icon" src="/images/tools/pck.png" fit="contain" align="center" />
+          <label class="pck-empty-text" text="{{openToBegin}}" align="center" text-align="center" />
+          <row gap="12" align="center" justify="center">
+            <button class="pck-toolbar-btn" onclick="pck.open" align="center">
+              <label text="{{openLabel}}" />
+            </button>
+            <button class="pck-toolbar-btn" onclick="pck.new" align="center">
+              <label text="{{newLabel}}" />
+            </button>
+          </row>
+        </column>
+      </column>
+      <column if="{{hasPck}}" class="pck-panel" width="1216px" height="56px" justify="center">
+        <row width="100%" height="32px" gap="16" align="center">
+          <row gap="6" align="center">
+            <label class="pck-detail-label" text="{{versionLabel}}" align="center" />
+            <label class="pck-detail-value" text="{{version}}" align="center" />
+          </row>
+          <row gap="6" align="center">
+            <label class="pck-detail-label" text="{{endiannessLabel}}" align="center" />
+            <button class="pck-small-btn" onclick="pck.toggle.endianness" align="center">
+              <label text="{{endianness}}" />
+            </button>
+          </row>
+          <row gap="6" align="center">
+            <label class="pck-detail-label" text="{{xmlLabel}}" align="center" />
+            <button class="pck-small-btn" onclick="pck.toggle.xml" align="center">
+              <label text="{{xmlSupport}}" />
+            </button>
+          </row>
+          <column flex="1" />
+          <row gap="6" align="center">
+            <label class="pck-detail-label" text="{{assetsLabel}}" align="center" />
+            <label class="pck-detail-value" text="{{assetCount}}" align="center" />
+          </row>
+        </row>
+      </column>
+      <row if="{{hasPck}}" width="1216px" height="454px" gap="12">
+        <column class="pck-panel" width="720px" height="100%" padding="8" gap="8">
+          <row width="100%" height="40px" gap="8" align="center">
+            <label class="pck-detail-label" text="{{searchHint}}" align="center" />
+            <textinput id="pck-search" flex="1" value="{{search}}" onsubmit="pck.search" align="center" />
+            <button if="{{hasSearch}}" class="pck-clear-btn" onclick="pck.search.clear" align="center">
+              <label text="X" />
+            </button>
+            <button class="pck-toolbar-btn" onclick="pck.add" align="center">
+              <label text="{{addAssetLabel}}" />
+            </button>
+          </row>
+          <scroll class="pck-recess" width="100%" height="366px" hcap="true" hide-partial="true">
+            <column width="100%" gap="4" padding="4">
+              <column if="{{noAssets}}" width="100%" height="320px" align="center" justify="center">
+                <label class="pck-empty-sub" text="{{emptyAssetsLabel}}" align="center" text-align="center" />
+              </column>
+              <row foreach="{{assets}}" as="asset" class="{{asset.rowClass}}" onclick="{{asset.action}}" align="center">
+                <image class="pck-row-icon" src="/images/tools/pck.png" fit="contain" align="center" />
+                <column flex="1" gap="2" align="center">
+                  <label class="{{asset.nameClass}}" text="{{asset.name}}" />
+                  <label class="pck-row-meta" text="{{asset.path}}" />
+                </column>
+                <label class="pck-row-type" text="{{asset.type}}" style="color:{{asset.typeColor}}" align="center" />
+                <label class="pck-row-size" text="{{asset.size}}" align="center" />
+              </row>
+            </column>
+          </scroll>
+        </column>
+        <column class="pck-panel" width="484px" height="100%" padding="8" gap="6">
+          <column if="{{noSelection}}" width="100%" height="100%" align="center" justify="center" gap="10">
+            <image class="pck-empty-icon" src="/images/tools/pck.png" fit="contain" align="center" />
+            <label class="pck-empty-sub" text="{{selectAssetLabel}}" align="center" text-align="center" />
+          </column>
+          <column if="{{hasSelection}}" width="100%" height="100%" gap="6">
+            <row width="100%" height="40px" gap="6" align="center">
+              <column flex="1" gap="2" align="center">
+                <label class="pck-selected-name" text="{{selectedName}}" />
+                <label class="pck-selected-path" text="{{selectedPath}}" />
+              </column>
+              <button class="pck-icon-btn" onclick="pck.move:up" align="center">
+                <image class="pck-arrow-icon" src="/images/Settings_Arrow_Up.png" fit="contain" />
+              </button>
+              <button class="pck-icon-btn" onclick="pck.move:down" align="center">
+                <image class="pck-arrow-icon" src="/images/Settings_Arrow_Down.png" fit="contain" />
+              </button>
+              <button class="pck-small-btn" onclick="pck.rename.open" align="center">
+                <label text="{{renameActionLabel}}" />
+              </button>
+            </row>
+            <row width="100%" height="30px" gap="8" align="center">
+              <label class="pck-detail-label" text="Type" align="center" />
+              <label class="pck-detail-value" text="{{selectedType}}" style="color:{{selectedTypeColor}}" align="center" />
+              <button class="pck-small-btn" onclick="pck.type.open" align="center">
+                <label text="{{changeLabel}}" />
+              </button>
+              <column flex="1" />
+              <label class="pck-detail-label" text="{{selectedSize}}" align="center" />
+            </row>
+            <column if="{{canPreview}}" class="pck-recess" width="100%" height="128px" align="center" justify="center">
+              <image
+                                if="{{previewIsImage}}"
+                                src="{{previewSrc}}"
+                                width="112px"
+                                height="112px"
+                                fit="contain"
+                                align="center"
+                                justify="center"
+                            />
+              <skinpreview
+                                if="{{previewIsSkin}}"
+                                kind="viewer"
+                                src="{{previewSrc}}"
+                                width="120px"
+                                height="116px"
+                                align="center"
+                            />
+              <skinpreview
+                                if="{{previewIsCape}}"
+                                kind="cape"
+                                src="{{previewSrc}}"
+                                width="100px"
+                                height="116px"
+                                align="center"
+                            />
+              <label if="{{previewUnavailable}}" class="pck-empty-sub" text="{{previewUnavailableLabel}}" align="center" />
+            </column>
+            <row width="100%" height="26px" align="center" justify="space-between">
+              <label class="pck-detail-label" text="{{metadataLabel}}" align="center" />
+              <button class="pck-small-btn" onclick="pck.prop.add.open" align="center">
+                <label text="{{addPropertyLabel}}" />
+              </button>
+            </row>
+            <scroll class="pck-recess" width="100%" height="{{propsScrollHeight}}" hcap="true" hide-partial="true">
+              <column width="100%" gap="4" padding="4">
+                <column if="{{noProperties}}" width="100%" height="84px" align="center" justify="center">
+                  <label
+                                        text="{{noPropertiesLabel}}"
+                                        style="font-size:12px;color:#808080;text-shadow:#3f3f3f 1px 1px"
+                                        align="center"
+                                    />
+                </column>
+                <row foreach="{{properties}}" as="prop" class="pck-prop-row" align="center">
+                  <column flex="1" gap="2">
+                    <label class="pck-prop-key" text="{{prop.key}}" />
+                    <label class="pck-prop-val" text="{{prop.value}}" />
+                  </column>
+                  <button class="pck-small-btn" onclick="{{prop.editAction}}" align="center">
+                    <label text="{{prop.editLabel}}" />
+                  </button>
+                  <button class="pck-small-btn" onclick="{{prop.removeAction}}" align="center">
+                    <label text="{{prop.removeLabel}}" />
+                  </button>
+                </row>
+              </column>
+            </scroll>
+            <row width="100%" height="36px" gap="8">
+              <button class="pck-action" flex="1" onclick="pck.export">
+                <label text="{{exportLabel}}" />
+              </button>
+              <button class="pck-action" flex="1" onclick="pck.replace">
+                <label text="{{replaceLabel}}" />
+              </button>
+              <button class="pck-action pck-action-danger" flex="1" onclick="pck.delete">
+                <label text="{{deleteShortLabel}}" />
+              </button>
+            </row>
+          </column>
+        </column>
+      </row>
+      <button class="pck-back" align="center" onclick="pck.back">
+        <label text="{{backLabel}}" />
+      </button>
+      <modal
+                id="pck-rename-modal"
+                open="{{renameModal}}"
+                width="520px"
+                padding="12px"
+                title="{{renameTitle}}"
+                confirm="pck.rename.confirm"
+                cancel="pck.rename.cancel"
+                confirm-label="{{renameActionLabel}}"
+                cancel-label="{{cancelLabel}}"
+            >
+        <column width="460px" gap="8" align="center">
+          <label class="pck-modal-label" text="{{pathLabel}}" align="center" />
+          <textinput
+                        id="pck-rename-input"
+                        class="pck-modal-input"
+                        value="{{renameValue}}"
+                        onsubmit="pck.rename.value"
+                        align="center"
+                    />
+        </column>
+      </modal>
+      <modal
+                id="pck-prop-modal"
+                open="{{addPropertyModal}}"
+                width="{{propModalWidth}}"
+                padding="12px"
+                title="{{propModalTitle}}"
+                confirm="pck.prop.add.confirm"
+                cancel="pck.prop.add.cancel"
+                confirm-label="{{t:common.save}}"
+                cancel-label="{{cancelLabel}}"
+            >
+        <column width="{{propModalBodyWidth}}" gap="8" align="center">
+          <textinput
+                        id="pck-prop-key"
+                        class="pck-modal-input"
+                        value="{{propertyKey}}"
+                        onsubmit="pck.prop.key"
+                        label="Key"
+                        align="center"
+                        width="100%"
+                    />
+          <textinput
+                        id="pck-prop-val"
+                        class="pck-modal-input"
+                        value="{{propertyValue}}"
+                        onsubmit="pck.prop.value"
+                        label="Value"
+                        align="center"
+                        width="100%"
+                    />
+          <column if="{{isAnimProp}}" class="pck-anim-box" width="100%" gap="6">
+            <label class="pck-anim-title" text="ANIM Flags" align="start" />
+            <scroll width="100%" height="220px" hcap="true" hide-partial="true">
+              <column width="100%" gap="4" foreach="{{animFlagRows}}" as="row">
+                <row width="100%" gap="8">
+                  <row class="pck-anim-flag" flex="1" onclick="{{row.c0.action}}" align="center" gap="8">
+                    <row width="24px" height="24px" align="center">
+                      <image class="pck-checkbox" src="/images/checkbox.png" width="24px" height="24px" align="center" />
+                      <image if="{{row.c0.checked}}" class="pck-checkmark" src="/images/check.png" />
+                    </row>
+                    <label class="{{row.c0.labelClass}}" text="{{row.c0.label}}" align="center" />
+                  </row>
+                  <row class="pck-anim-flag" flex="1" onclick="{{row.c1.action}}" align="center" gap="8">
+                    <row width="24px" height="24px" align="center">
+                      <image class="pck-checkbox" src="/images/checkbox.png" width="24px" height="24px" align="center" />
+                      <image if="{{row.c1.checked}}" class="pck-checkmark" src="/images/check.png" />
+                    </row>
+                    <label class="{{row.c1.labelClass}}" text="{{row.c1.label}}" align="center" />
+                  </row>
+                </row>
+              </column>
+            </scroll>
+          </column>
+        </column>
+      </modal>
+      <modal
+                id="pck-type-modal"
+                open="{{changeTypeModal}}"
+                width="520px"
+                padding="12px"
+                title="{{typeLabel}}"
+                cancel="pck.type.cancel"
+                cancel-label="{{cancelLabel}}"
+            >
+        <scroll width="460px" height="320px" hcap="true" hide-partial="true">
+          <column width="100%" gap="4">
+            <button foreach="{{typeOptions}}" as="opt" class="{{opt.rowClass}}" width="100%" onclick="{{opt.action}}">
+              <label text="{{opt.label}}" />
+            </button>
+          </column>
+        </scroll>
+      </modal>
+      <modal
+                id="pck-add-modal"
+                open="{{addAssetModal}}"
+                width="520px"
+                padding="12px"
+                title="{{typeLabel}}"
+                cancel="pck.add.cancel"
+                cancel-label="{{cancelLabel}}"
+            >
+        <column width="460px" gap="8" align="center">
+          <label class="pck-modal-label" text="{{pendingAddName}}" align="center" />
+          <scroll width="460px" height="280px" hcap="true" hide-partial="true">
+            <column width="100%" gap="4">
+              <button foreach="{{typeOptions}}" as="opt" class="pck-modal-type-btn" onclick="pck.add.confirm:{{opt.value}}">
+                <label text="{{opt.label}}" />
+              </button>
+            </column>
+          </scroll>
+        </column>
+      </modal>
+    </column>
+  </view>
+</ui>
