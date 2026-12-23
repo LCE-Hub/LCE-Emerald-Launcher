@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 namespace emerald::launch {
-bool game_exited_ok(const std::string &log, int exit_code) {
-  if (platform::current_os() == platform::Os::Windows) {
+bool game_exited_ok(const std::string &log, int exit_code, bool expect_wine_exit) {
+  if (platform::current_os() == platform::Os::Windows || !expect_wine_exit) {
     return exit_code == 0;
   }
   std::vector<std::string> lines;
@@ -48,6 +48,7 @@ bool GameLauncher::start(const LaunchPlan &plan, const std::string &instance_id,
   }
   instance_id_ = instance_id;
   working_dir_ = plan.working_dir;
+  expect_wine_exit_ = plan.expect_wine_exit;
   return true;
 }
 
@@ -65,7 +66,7 @@ bool GameLauncher::poll() {
   }
   last_exit_code_ = exit_code;
   const std::string output = process_.log();
-  last_success_ = manual_stop_ || game_exited_ok(output, exit_code);
+  last_success_ = manual_stop_ || game_exited_ok(output, exit_code, expect_wine_exit_);
   has_result_ = true;
   return true;
 }

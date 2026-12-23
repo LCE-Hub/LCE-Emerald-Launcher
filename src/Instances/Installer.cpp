@@ -264,8 +264,7 @@ void flatten_instance(const std::filesystem::path &instance_dir) {
       continue;
     }
     error.clear();
-    if (!std::filesystem::exists(child / std::string(kExecutableMarker),
-                                 error)) {
+    if (!has_instance_entry(child)) {
       continue;
     }
     inner_dir = child;

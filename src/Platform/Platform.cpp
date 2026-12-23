@@ -166,6 +166,9 @@ void kill_process_tree(const std::filesystem::path &instance_dir) {
 #else
   kill_process_tree_matching(
       unix_path_to_wine_z_path(instance_dir / "Minecraft.Client.exe"));
+#if defined(__linux__)
+  kill_process_tree_matching((instance_dir / "start.sh").string());
+#endif
 #endif
 }
 

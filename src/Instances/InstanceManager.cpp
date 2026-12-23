@@ -1,5 +1,6 @@
 #include "Instances/InstanceManager.hpp"
 #include "Core/Paths.hpp"
+#include "Platform/Platform.hpp"
 namespace emerald::instances {
 namespace {
 const std::vector<std::string> kKeepList{
@@ -29,6 +30,7 @@ const std::vector<std::string> kKeepList{
     "profile10.dat",
     "proton_prefix",
     "mods", //neo: for Hellish Ends/NTCE/other mods
+    "start.sh",
     //neo: dont add the `.emerald-` files because they can be changed by an update
 };
 }
@@ -61,8 +63,7 @@ InstanceManager::working_dir(std::string_view instance_id) const {
 }
 
 bool InstanceManager::is_installed(std::string_view instance_id) const {
-  return std::filesystem::exists(working_dir(instance_id) /
-                                 std::string(kExecutableMarker));
+  return has_instance_entry(working_dir(instance_id));
 }
 
 bool InstanceManager::is_managed(std::string_view instance_id) const {
@@ -87,4 +88,26 @@ bool InstanceManager::delete_instance(std::string_view instance_id) const {
 }
 
 const std::vector<std::string> &keep_list() { return kKeepList; }
+std::optional<std::filesystem::path>
+find_instance_entry(const std::filesystem::path &instance_dir) {
+  std::error_code error;
+  if (platform::current_os() == platform::Os::Linux) {
+    const std::filesystem::path script =
+        instance_dir / std::string(kLinuxScriptMarker);
+    if (std::filesystem::is_regular_file(script, error) && !error) {
+      return script;
+    }
+    error.clear();
+  }
+  const std::filesystem::path exe =
+      instance_dir / std::string(kExecutableMarker);
+  if (std::filesystem::is_regular_file(exe, error) && !error) {
+    return exe;
+  }
+  return std::nullopt;
+}
+
+bool has_instance_entry(const std::filesystem::path &instance_dir) {
+  return find_instance_entry(instance_dir).has_value();
+}
 } // namespace emerald::instances

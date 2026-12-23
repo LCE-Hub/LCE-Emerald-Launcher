@@ -1,6 +1,7 @@
 #pragma once
 #include "Config/ConfigSchema.hpp"
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -21,4 +22,8 @@ private:
 
 const std::vector<std::string> &keep_list();
 constexpr std::string_view kExecutableMarker = "Minecraft.Client.exe";
+constexpr std::string_view kLinuxScriptMarker = "start.sh";
+std::optional<std::filesystem::path>
+find_instance_entry(const std::filesystem::path &instance_dir);
+bool has_instance_entry(const std::filesystem::path &instance_dir);
 } // namespace emerald::instances

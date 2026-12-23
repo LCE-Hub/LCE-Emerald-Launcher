@@ -45,9 +45,36 @@ void apply_config_environment(const config::AppConfig &config,
   }
 }
 
+bool build_native_script_plan(const LaunchContext &context, LaunchPlan &plan, std::string &error) {
+  std::error_code chmod_error;
+  std::filesystem::permissions(
+      context.game_exe,
+      std::filesystem::perms::owner_exec |
+          std::filesystem::perms::group_exec |
+          std::filesystem::perms::others_exec,
+      std::filesystem::perm_options::add, chmod_error);
+  if (chmod_error) {
+    error = "Failed to make start.sh executable: " + chmod_error.message();
+    return false;
+  }
+  std::string program = context.game_exe.string();
+  std::vector<std::string> arguments = context.extra_args;
+  apply_launch_prefix(context.config, program, arguments);
+  plan.program = program;
+  plan.arguments = std::move(arguments);
+  plan.working_dir = context.instance_dir;
+  plan.new_process_group = true;
+  plan.expect_wine_exit = false;
+  apply_config_environment(context.config, plan);
+  return true;
+}
+
 bool build_linux_plan(const LaunchContext &context, LaunchPlan &plan,
                       std::string &error) {
   const config::AppConfig &config = context.config;
+  if (context.native_script) {
+    return build_native_script_plan(context, plan, error);
+  }
   if (!context.runner.has_value() || context.runner->path.empty()) {
     error = "No Linux runner selected in settings.";
     return false;

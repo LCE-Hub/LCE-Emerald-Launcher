@@ -1,5 +1,4 @@
 #include "Launch/LaunchService.hpp"
-#include "Core/Fs.hpp"
 #include "Core/Log.hpp"
 #include "Instances/InstanceManager.hpp"
 #include "Instances/InstanceSync.hpp"
@@ -49,13 +48,12 @@ bool LaunchService::start(const std::string &instance_id,
   const instances::InstanceManager instance_manager(config);
   const std::filesystem::path working_dir =
       instance_manager.working_dir(instance_id);
-  const std::filesystem::path game_exe =
-      working_dir / std::string(instances::kExecutableMarker);
-  if (!core::file_exists(game_exe)) {
+  const auto entry = instances::find_instance_entry(working_dir);
+  if (!entry.has_value()) {
     status_message_ = "Game executable not found in instance folder.";
     return false;
   }
-
+  const std::filesystem::path game_exe = *entry;
   instances::sync_instance(working_dir, config.username, dlc_source_,
                            skin_pck_);
 
@@ -82,12 +80,11 @@ bool LaunchService::start(const std::string &instance_id,
   context.app_data_dir = app_data_dir_;
   context.extra_args =
       config.extra_launch_args.value_or(std::vector<std::string>{});
-  context.extra_args.insert(context.extra_args.end(), extra_args.begin(),
-                            extra_args.end());
+  context.extra_args.insert(context.extra_args.end(), extra_args.begin(), extra_args.end());
   const std::vector<std::string> instance_args =
       instance_launch_arguments(config, instance_id);
-  context.extra_args.insert(context.extra_args.end(), instance_args.begin(),
-                            instance_args.end());
+  context.extra_args.insert(context.extra_args.end(), instance_args.begin(), instance_args.end());
+  context.native_script = game_exe.filename() == std::string(instances::kLinuxScriptMarker);
   if (!edb_token_.empty()) {
     context.extra_args.emplace_back("-edbtoken");
     context.extra_args.push_back(edb_token_);

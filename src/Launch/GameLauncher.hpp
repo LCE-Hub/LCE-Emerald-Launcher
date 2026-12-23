@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <string>
 namespace emerald::launch {
-bool game_exited_ok(const std::string &log, int exit_code);
+bool game_exited_ok(const std::string &log, int exit_code, bool expect_wine_exit = true);
 class GameLauncher {
 public:
   bool start(const LaunchPlan &plan, const std::string &instance_id,
@@ -26,6 +26,7 @@ private:
   bool manual_stop_ = false;
   bool has_result_ = false;
   bool last_success_ = false;
+  bool expect_wine_exit_ = true;
   int last_exit_code_ = 0;
 };
 } // namespace emerald::launch

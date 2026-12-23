@@ -15,6 +15,7 @@ struct LaunchPlan {
   std::filesystem::path working_dir;
   bool new_process_group = true;
   bool no_window = false;
+  bool expect_wine_exit = true;
 };
 
 struct LaunchContext {
@@ -25,6 +26,7 @@ struct LaunchContext {
   std::filesystem::path resources_dir;
   std::filesystem::path app_data_dir;
   std::vector<std::string> extra_args;
+  bool native_script = false;
 };
 
 bool build_launch_plan(const LaunchContext &context, LaunchPlan &plan,

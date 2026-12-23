@@ -197,8 +197,7 @@ restore_instance_backup(const std::filesystem::path &archive,
     }
     std::sort(candidates.begin(), candidates.end());
     for (const std::filesystem::path &candidate : candidates) {
-      if (std::filesystem::exists(candidate / std::string(kExecutableMarker),
-                                  error_code)) {
+      if (has_instance_entry(candidate)) {
         return candidate.filename().string();
       }
     }
