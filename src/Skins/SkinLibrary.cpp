@@ -14,7 +14,7 @@ const std::vector<SavedSkin> &default_skins() {
       {"kowhaifan", "Kowhaifan", "/Skins/kowhaifan.png", false},
       {"striker", "str1k3r", "/Skins/str1k3r.png", true},
       {"dllie", "Dllie", "/Skins/dllie.png", false},
-      {"sillyguy", "Sillyguy", "/Skins/Sillyguy.png", false},
+      {"sillyguy", "Dominik", "/Skins/Sillyguy.png", true},
       {"andipog", "Andi_Pog", "/Skins/andi.png", false},
       {"sevenhundred", "700", "/Skins/700.png", false},
       {"prismachunk0", "XeroChunks", "/Skins/PrismaChunk0.png", false},
