@@ -6,7 +6,6 @@
 namespace emerald::ui {
 namespace {
 using MemberList = std::vector<std::pair<std::string, std::string>>;
-
 std::string to_upper(std::string value) {
   std::transform(value.begin(), value.end(), value.begin(),
                  [](unsigned char character) {
@@ -124,10 +123,8 @@ Json android_testers_json() {
 } // namespace
 
 CreditsView::CreditsView() : credits_(build_credits()) {}
-
 Json CreditsView::build_credits() {
   Json categories = Json::array();
-
   Json leadership_roles = Json::array();
   leadership_roles.push_back(role_json("Founder & Maintainer", {
                                                                    {"KayJann", "https://github.com/KayJannOnGit"},
@@ -158,15 +155,14 @@ Json CreditsView::build_credits() {
 
   Json neo_studios_roles = Json::array();
   neo_studios_roles.push_back(role_json("Active Maintainer", {
-                                                                 {"Huckle", "https://github.com/TheHuckleDev"},
-                                                                 {"Andi_pog", "https://github.com/Andi-pog"},
-                                                                 {"neoapps", "https://github.com/neoapps-dev"},
+                                                                 {"Rockefeller", "#"},
+                                                                 {"Fireblade", "#"},
+                                                                 {"PenSupremacist Features", "#"},
                                                                  {"tranqlmao", "https://github.com/tranqlmao"},
                                                              }));
   neo_studios_roles.push_back(
       role_json("Contributors", {
-                                    {"Fireblade", "#"},
-                                    {"Rockefeler", "#"},
+                                    {"neoapps", "#"},
                                     {"CDevJoud", "#"},
                                     {"Rhys Evolution", "#"},
                                     {"LordCambion", "https://github.com/LordCambion"},
@@ -195,62 +191,43 @@ Json CreditsView::build_credits() {
   Json legacy =
       subcategory_json("neoLegacy", "/images/neoLegacy.png", "", std::move(legacy_roles));
   legacy["subprojects"] = std::move(lmrp_projects);
-
-  Json revived_roles = Json::array();
-  revived_roles.push_back(role_json("Founder", {
-                                                   {"BluTac10", "https://github.com/BluTac10"},
-                                                   {"TheGrimReaper", "#"},
-                                               }));
-  Json revived = subcategory_json("360 Revived", "/images/360_revived.png", "",
-                                  std::move(revived_roles));
-
   Json hellish_roles = Json::array();
   hellish_roles.push_back(
       role_json("Founder", {
                                {"DeadVoxelx", "https://github.com/DeadVoxelx"},
                            }));
-  Json hellish = subcategory_json("Hellish Ends", "/images/hellishEndsIcon.png",
-                                  "", std::move(hellish_roles));
-
+  Json hellish = subcategory_json("Hellish Ends", "/images/hellishEndsIcon.png", "", std::move(hellish_roles));
   Json revelations_roles = Json::array();
   revelations_roles.push_back(
       role_json("Founder", {
                                {"Revela", "https://github.com/Revela"},
                            }));
-  Json revelations = subcategory_json("Revelations", "/images/revelations.png",
-                                      "", std::move(revelations_roles));
-
+  Json revelations = subcategory_json("Revelations", "/images/revelations.png", "", std::move(revelations_roles));
   Json lost_legacy_roles = Json::array();
   lost_legacy_roles.push_back(
       role_json("Founder", {{"SailsYT", "#"}}));
   Json lost_legacy = subcategory_json("Project Lost Legacy",
                                       "/images/lostlegacy.png", "",
                                       std::move(lost_legacy_roles));
-
   Json moon_roles = Json::array();
   moon_roles.push_back(
       role_json("Founder", {{"BlazinBlaze", "#"}}));
   Json moon = subcategory_json("Minecraft: Moon Edition", "/images/moonEdition.png",
                                "", std::move(moon_roles));
-
   Json lce_subs = Json::array();
   lce_subs.push_back(std::move(legacy));
-  lce_subs.push_back(std::move(revived));
   lce_subs.push_back(std::move(hellish));
   lce_subs.push_back(std::move(revelations));
   lce_subs.push_back(std::move(lost_legacy));
   lce_subs.push_back(std::move(moon));
   categories.push_back(
       category_json("LCE TEAM", "", "credit-lce", std::move(lce_subs)));
-
   Json translation_roles = Json::array();
   translation_roles.push_back(role_json("", {
                                                 {"dydymiku (French)", "#"},
                                                 {"DimsMaybe/Hvrket (Russian)", "#"},
                                             }));
-  Json translations = subcategory_json("Emerald Translations", "", "",
-                                       std::move(translation_roles));
-
+  Json translations = subcategory_json("Emerald Translations", "", "", std::move(translation_roles));
   Json booster_roles = Json::array();
   booster_roles.push_back(role_json("", {
                                             {"mr_anilex", "#"},
@@ -263,23 +240,18 @@ Json CreditsView::build_credits() {
                                         }));
   Json booster = subcategory_json("Discord Booster", "/images/Nitro Boost.png",
                                   "credit-booster", std::move(booster_roles));
-
   Json kofi_roles = Json::array();
   kofi_roles.push_back(role_json("", {
                                          {"faisal508508", "#"},
                                          {"HingedxHooligan", "#"},
                                      }));
-  Json kofi = subcategory_json("Ko-fi Supporters", "/images/kofi_symbol.svg", "",
-                               std::move(kofi_roles));
-
+  Json kofi = subcategory_json("Ko-fi Supporters", "/images/kofi_symbol.svg", "", std::move(kofi_roles));
   Json thanks_subs = Json::array();
   thanks_subs.push_back(std::move(translations));
   thanks_subs.push_back(android_testers_json());
   thanks_subs.push_back(std::move(booster));
   thanks_subs.push_back(std::move(kofi));
-  categories.push_back(category_json("SPECIAL THANKS", "", "credit-thanks",
-                                     std::move(thanks_subs)));
-
+  categories.push_back(category_json("SPECIAL THANKS", "", "credit-thanks", std::move(thanks_subs)));
   return categories;
 }
 
@@ -290,7 +262,6 @@ Json CreditsView::data(const UiServices &) const {
 }
 
 void CreditsView::on_enter() { credits_ = build_credits(); }
-
 bool CreditsView::on_escape(UiServices &services) {
   if (services.audio != nullptr) {
     services.audio->play_press();

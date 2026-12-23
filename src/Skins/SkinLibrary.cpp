@@ -6,6 +6,7 @@ const std::vector<SavedSkin> &default_skins() {
       {"neoapps", "neoapps", "/Skins/neoapps.png", false},
       {"justneki", "JustNeki", "/Skins/JustNeki.png", false},
       {"kayjann", "KayJann", "/Skins/KayJann.png", false},
+      {"johnnl", "John neoLegacy", "/Skins/john-neolegacy.png", false},
       {"leon", "Leon", "/Skins/Leon.png", false},
       {"mr_anilex", "mr_anilex", "/Skins/mr_anilex.png", false},
       {"peter", "Peter", "/Skins/Peter.png", false},
