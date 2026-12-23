@@ -112,7 +112,7 @@ Json row_toggle(std::string label, bool state, std::string onclick) {
   return row;
 }
 
-Json row_slider(std::string label, int value, std::string onchange, int min = 0, int max = 100) {
+Json row_slider(std::string label, int value, std::string onchange, int min = 0, int max = 100, bool live = true) {
   Json row = Json::object();
   row["label"] = std::move(label);
   row["value"] = std::to_string(value);
@@ -120,6 +120,9 @@ Json row_slider(std::string label, int value, std::string onchange, int min = 0,
   row["min"] = std::to_string(min);
   row["max"] = std::to_string(max);
   row["isSlider"] = true;
+  if (!live) {
+    row["live"] = "false";
+  }
   return row;
 }
 
@@ -377,7 +380,7 @@ Json SettingsView::data(const UiServices &services) const {
         else if (res == 1440) res_index = 4;
         else if (res == 2160) res_index = 5;
         static const char *labels[] = {"Auto (Monitor)", "1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"};
-        items.push_back(row_slider(std::string("UI Resolution: ") + labels[res_index], res_index, "settings.uires", 0, 5));
+        items.push_back(row_slider(std::string("UI Resolution: ") + labels[res_index], res_index, "settings.uires", 0, 5, false));
       }
 #if !defined(__ANDROID__)
       items.push_back(

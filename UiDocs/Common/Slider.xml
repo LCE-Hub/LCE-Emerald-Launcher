@@ -10,6 +10,6 @@
 .slider:hover {color: #ffff55;}
 </style>
 <template name="Slider">
-<slider class="slider" label="{{label}}" value="{{value}}" min="{{min}}" max="{{max}}" onchange="{{onchange}}" width="600px" height="42px"/>
+<slider class="slider" label="{{label}}" value="{{value}}" min="{{min}}" max="{{max}}" onchange="{{onchange}}" live="{{live}}" width="600px" height="42px"/>
 </template>
 </ui>
