@@ -236,6 +236,7 @@ jobs:
 
   build-macos:
     needs: [get-version, build-goldmapper]
+    if: false #neo: temp
     env:
       APP_VERSION: ${{ needs.get-version.outputs.version }}
     strategy:
@@ -448,12 +449,11 @@ jobs:
           path: dist-apk/app-universal-release.apk
 
   publish-release:
-    needs:
-      [
+    needs: [
         get-version,
         build-linux,
         build-windows,
-        build-macos,
+        #        build-macos,    #neo: temp
         build-android,
         build-flatpak,
         build-appimage,
