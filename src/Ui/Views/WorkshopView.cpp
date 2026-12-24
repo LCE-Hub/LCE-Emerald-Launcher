@@ -242,9 +242,7 @@ Json WorkshopView::data(const UiServices &services) const {
   data["depsOpen"] = deps_open_;
   data["installOpen"] = false;
   data["uninstallOpen"] = false;
-  data["serverCategories"] = Json::array();
-  data["showSearch"] = tab_ == "Installed" || tab_ == "Versions" ||
-                       tab_ == "Search" || tab_ == "Server";
+  data["showSearch"] = tab_ == "Installed" || tab_ == "Versions" || tab_ == "Search";
   data["showSearchTabPrompt"] = tab_ == "Search" && search_.empty();
   data["showLceLogo"] = false;
   data["hasSearch"] = !search_.empty();
@@ -261,11 +259,9 @@ Json WorkshopView::data(const UiServices &services) const {
   data["tabVersionsClass"] = tab_ == "Versions" ? "ws-tab-active" : "";
   data["tabInstalledClass"] = tab_ == "Installed" ? "ws-tab-active" : "";
   data["tabSearchClass"] = tab_ == "Search" ? "ws-tab-active" : "";
-  data["tabServerClass"] = tab_ == "Server" ? "ws-tab-active" : "";
   Json tabs = Json::array();
   for (const char *tab_id :
-       {"Skin", "Texture", "World", "Mod", "DLC", "Versions", "Installed",
-        "Search", "Server"}) {
+       {"Skin", "Texture", "World", "Mod", "DLC", "Versions", "Installed", "Search"}) {
     Json tab = Json::object();
     tab["id"] = tab_id;
     const std::string key =
@@ -287,11 +283,8 @@ Json WorkshopView::data(const UiServices &services) const {
           : tab_ == "Versions"
               ? translate(services, "workshop.filterVersions",
                           "FILTER VERSIONS...")
-              : tab_ == "Server"
-                  ? translate(services, "workshop.filterServers",
-                              "FILTER SERVERS...")
-                  : translate(services, "workshop.enterKeywords",
-                              "ENTER KEYWORDS...");
+              : translate(services, "workshop.enterKeywords",
+                          "ENTER KEYWORDS...");
 
   data["loading"] = catalog.loading;
   data["hasError"] = !catalog.error.empty();
@@ -313,13 +306,10 @@ Json WorkshopView::data(const UiServices &services) const {
       }
       return false;
     }
-    if (tab_ == "Server") {
-      return false;
-    }
     return installed_by_id.find(package.id) != installed_by_id.end();
   };
   const auto has_update = [&](const instances::WorkshopPackage &package) {
-    if (tab_ == "Versions" || tab_ == "Server") {
+    if (tab_ == "Versions") {
       return false;
     }
     const auto found = installed_by_id.find(package.id);
@@ -355,7 +345,6 @@ Json WorkshopView::data(const UiServices &services) const {
 
   const bool is_installed_tab = tab_ == "Installed";
   const bool is_search_tab = tab_ == "Search";
-  const bool is_server_tab = tab_ == "Server";
   std::vector<const instances::WorkshopPackage *> items;
   if (!catalog.loading && catalog.error.empty()) {
     if (is_installed_tab) {
@@ -379,14 +368,6 @@ Json WorkshopView::data(const UiServices &services) const {
           list_for_tab(catalog, tab_);
       items.reserve(source.size());
       for (const instances::WorkshopPackage &package : source) {
-        if (!is_server_tab && tab_ != "Versions" &&
-            !category_matches(package, tab_)) {
-          continue;
-        }
-        if (is_server_tab && server_category_ != "all" &&
-            !category_matches(package, server_category_)) {
-          continue;
-        }
         if (!search_.empty() && !matches_search(package, search_)) {
           continue;
         }
@@ -399,10 +380,6 @@ Json WorkshopView::data(const UiServices &services) const {
     if (is_installed_tab) {
       return translate(services, "workshop.nothingInstalled",
                        "Nothing Installed");
-    }
-    if (is_server_tab) {
-      return translate(services, "workshop.noServersAvailable",
-                       "No servers available");
     }
     return translate(services, "common.noResults", "No results");
   }();
@@ -463,10 +440,6 @@ Json WorkshopView::data(const UiServices &services) const {
   }
   data["rows"] = std::move(rows);
   data["noItems"] = items_json.empty();
-  std::set<std::string> server_categories;
-  for (const instances::WorkshopPackage &package : catalog.servers) {
-    server_categories.insert(package.server_type);
-  }
   Json category_json = Json::array();
   Json all_category = Json::object();
   all_category["id"] = "all";
@@ -474,21 +447,6 @@ Json WorkshopView::data(const UiServices &services) const {
   all_category["selected"] = server_category_ == "all";
   all_category["cls"] = server_category_ == "all" ? "ws-cat-active" : "";
   all_category["action"] = "workshop.serverCategory:all";
-  category_json.push_back(std::move(all_category));
-  for (const std::string &category : server_categories) {
-    if (category.empty()) {
-      continue;
-    }
-    Json entry = Json::object();
-    entry["id"] = category;
-    entry["label"] = category;
-    entry["selected"] = server_category_ == category;
-    entry["cls"] = server_category_ == category ? "ws-cat-active" : "";
-    entry["action"] = "workshop.serverCategory:" + category;
-    category_json.push_back(std::move(entry));
-  }
-  data["serverCategories"] = std::move(category_json);
-  data["showServerCategories"] = is_server_tab;
   int update_count = 0;
   if (!catalog.loading && catalog.error.empty()) {
     for (const instances::WorkshopPackage &package : catalog.packages) {
@@ -547,20 +505,7 @@ Json WorkshopView::data(const UiServices &services) const {
         [&](const instances::InstalledPackageEntry &entry) {
           return entry.version != selected->version;
         });
-    bool server_saved = false;
-    if (is_server_tab && config.saved_servers.has_value()) {
-      server_saved = std::any_of(
-          config.saved_servers->begin(), config.saved_servers->end(),
-          [&](const config::McServer &server) {
-            return server.ip == selected->server_address;
-          });
-    }
-    const std::string install_label =
-        is_server_tab
-            ? translate(services, server_saved ? "workshop.added"
-                                               : "workshop.add",
-                        server_saved ? "Added" : "ADD")
-            : is_version_tab
+    const std::string install_label = is_version_tab
                 ? translate(services, has_installed ? "workshop.added"
                                                     : "workshop.add",
                             has_installed ? "Added" : "ADD")
@@ -571,9 +516,7 @@ Json WorkshopView::data(const UiServices &services) const {
                         : translate(services, "workshop.reinstall",
                                     "REINSTALL");
     const std::string install_action =
-        is_server_tab ? "workshop.server.toggle:" + selected->id
-                      : is_version_tab ? "workshop.version.add"
-                                       : "workshop.install.open";
+        is_version_tab ? "workshop.version.add" : "workshop.install.open";
 
     Json modal = Json::object();
     modal["open"] = true;
@@ -622,22 +565,17 @@ Json WorkshopView::data(const UiServices &services) const {
     modal["hasInstalled"] = has_installed;
     modal["needsUpdate"] = needs_update;
     modal["showInstalledBadge"] = has_installed && !needs_update;
-    modal["showSavedBadge"] =
-        server_saved && !has_installed && !needs_update;
     modal["installedVersion"] =
         entries.empty() ? std::string() : entries.front().version;
     modal["installedVersionCls"] =
         needs_update ? "ws-meta-value-update" : "ws-meta-value-ok";
-    modal["isServer"] = is_server_tab;
     modal["isVersion"] = is_version_tab;
-    modal["isContent"] = !is_server_tab && !is_version_tab;
     modal["serverAddress"] = selected->server_address;
     modal["serverType"] = selected->server_type;
     modal["serverOwner"] = selected->author;
     modal["serverVersion"] = selected->version;
     modal["serverDiscord"] = selected->server_discord;
     modal["hasDiscord"] = !selected->server_discord.empty();
-    modal["serverSaved"] = server_saved;
     modal["installAction"] = install_action;
     Json categories = Json::array();
     std::string categories_text;
@@ -796,7 +734,7 @@ Json WorkshopView::data(const UiServices &services) const {
     data["uninstallClosable"] = !data["uninstallBusy"].get<bool>();
 
     Json targets = Json::array();
-    if (install_open_ && !is_server_tab && !is_version_tab) {
+    if (install_open_ && !is_version_tab) {
       const std::vector<instances::Edition> editions =
           resolve_config_editions(config);
       for (const instances::Edition &edition : editions) {
@@ -830,7 +768,7 @@ Json WorkshopView::data(const UiServices &services) const {
       }
     }
     data["installTargets"] = std::move(targets);
-    data["installOpen"] = install_open_ && !is_server_tab && !is_version_tab;
+    data["installOpen"] = install_open_ && !is_version_tab;
     data["installTitle"] =
         translate(services, "workshop.installContentTitle",
                   "INSTALL CONTENT");
@@ -874,7 +812,7 @@ Json WorkshopView::data(const UiServices &services) const {
     data["installHasDeps"] = !selected->dependencies.empty();
     data["installHasNoDeps"] = selected->dependencies.empty();
     data["noTargets"] = data["installTargets"].empty();
-    data["installReady"] = install_open_ && !is_server_tab &&
+    data["installReady"] = install_open_ &&
                            !is_version_tab && !data["installBusy"].get<bool>() &&
                            !data["installDone"].get<bool>() &&
                            !data["installHasError"].get<bool>();
