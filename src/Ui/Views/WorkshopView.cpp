@@ -4,7 +4,9 @@
 #include "Instances/InstanceManager.hpp"
 #include "Instances/WorkshopStore.hpp"
 #include "Ui/EditionResolver.hpp"
+#include "Ui/Markdown.hpp"
 #include "lazuli/I18n.hpp"
+#include <SDL3/SDL.h>
 #include <algorithm>
 #include <cctype>
 #include <memory>
@@ -242,7 +244,7 @@ Json WorkshopView::data(const UiServices &services) const {
   data["depsOpen"] = deps_open_;
   data["installOpen"] = false;
   data["uninstallOpen"] = false;
-  data["showSearch"] = tab_ == "Installed" || tab_ == "Versions" || tab_ == "Search";
+  data["showSearch"] = false;
   data["showSearchTabPrompt"] = tab_ == "Search" && search_.empty();
   data["showLceLogo"] = false;
   data["hasSearch"] = !search_.empty();
@@ -292,6 +294,9 @@ Json WorkshopView::data(const UiServices &services) const {
                             "Failed to load registry");
   data["showContent"] = !catalog.loading && catalog.error.empty() &&
                         !(tab_ == "Search" && search_.empty());
+  data["showSearch"] = !catalog.loading && catalog.error.empty() &&
+                       (tab_ == "Installed" || tab_ == "Versions" ||
+                        tab_ == "Search");
   const config::AppConfig &config = services.config->data();
   const instances::InstanceManager instance_manager(config);
   const auto is_installed = [&](const instances::WorkshopPackage &package) {
@@ -368,6 +373,10 @@ Json WorkshopView::data(const UiServices &services) const {
           list_for_tab(catalog, tab_);
       items.reserve(source.size());
       for (const instances::WorkshopPackage &package : source) {
+        if (tab_ != "Versions" && tab_ != "Server" &&
+            !category_matches(package, tab_)) {
+          continue;
+        }
         if (!search_.empty() && !matches_search(package, search_)) {
           continue;
         }
@@ -526,6 +535,7 @@ Json WorkshopView::data(const UiServices &services) const {
     modal["desc"] = selected->description;
     modal["extended"] = selected->extended_description;
     modal["hasExtended"] = !selected->extended_description.empty();
+    modal["blocks"] = markdown_blocks(selected->extended_description);
     modal["thumb"] = selected->thumbnail_data;
     modal["hasThumb"] = !selected->thumbnail_data.empty();
     modal["noThumb"] = selected->thumbnail_data.empty();
@@ -976,6 +986,13 @@ bool WorkshopView::action(std::string_view name, UiServices &services) {
     return true;
   }
   if (action == "workshop.modal.block") {
+    return true;
+  }
+  if (verb == "workshop.link" && action.size() > verb.size() + 1) {
+    const std::string url = action.substr(verb.size() + 1);
+    if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) {
+      SDL_OpenURL(url.c_str());
+    }
     return true;
   }
   if (action == "workshop.close") {

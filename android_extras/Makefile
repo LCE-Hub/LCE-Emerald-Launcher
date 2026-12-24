@@ -29,6 +29,7 @@ ZSTD_VERSION := 1.5.6
 MBEDTLS_VERSION := 2.28.8
 CURL_VERSION := 8.14.1
 LIBARCHIVE_VERSION := 3.7.7
+LIBWEBP_VERSION := 1.5.0
 SQLITE_VERSION := 3450000
 ASSET_REPO := LCE-Hub/LCE-Emerald-Launcher
 ASSET_TAG := android-assets-v1
@@ -73,7 +74,7 @@ $(ASSETS)/cacert.pem: | $(ASSETS)
 	curl -fL --retry 3 -o $@.part https://curl.se/ca/cacert.pem
 	mv $@.part $@
 
-deps: $(STAMPS)/zlib.stamp $(STAMPS)/zstd.stamp $(STAMPS)/mbedtls.stamp $(STAMPS)/curl.stamp $(STAMPS)/libarchive.stamp $(STAMPS)/sqlite.stamp | check-ndk
+deps: $(STAMPS)/zlib.stamp $(STAMPS)/zstd.stamp $(STAMPS)/mbedtls.stamp $(STAMPS)/curl.stamp $(STAMPS)/libarchive.stamp $(STAMPS)/libwebp.stamp $(STAMPS)/sqlite.stamp | check-ndk
 $(STAMPS)/zlib.stamp: | $(STAMPS) $(PREFIX)/lib $(PREFIX)/include check-ndk
 	rm -rf $(BUILD)/zlib-$(ZLIB_VERSION)
 	curl -fL --retry 3 -o $(BUILD)/zlib-$(ZLIB_VERSION).tar.gz https://github.com/madler/zlib/archive/refs/tags/v$(ZLIB_VERSION).tar.gz
@@ -142,6 +143,20 @@ $(STAMPS)/libarchive.stamp: $(STAMPS)/zlib.stamp $(STAMPS)/zstd.stamp | check-nd
 	cmake --install $(BUILD)/libarchive
 	touch $@
 
+$(STAMPS)/libwebp.stamp: | $(STAMPS) $(PREFIX)/lib $(PREFIX)/include check-ndk
+	rm -rf $(BUILD)/libwebp $(BUILD)/libwebp-$(LIBWEBP_VERSION)
+	curl -fL --retry 3 -o $(BUILD)/libwebp-$(LIBWEBP_VERSION).tar.gz https://github.com/webmproject/libwebp/archive/refs/tags/v$(LIBWEBP_VERSION).tar.gz
+	tar -xzf $(BUILD)/libwebp-$(LIBWEBP_VERSION).tar.gz -C $(BUILD)
+	cmake -S $(BUILD)/libwebp-$(LIBWEBP_VERSION) -B $(BUILD)/libwebp -G Ninja \
+		$(ANDROID_CONFIG) -DBUILD_SHARED_LIBS=ON \
+		-DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF \
+		-DWEBP_BUILD_GIF2WEBP=OFF -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF \
+		-DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF \
+		-DCMAKE_INSTALL_PREFIX=$(PREFIX)
+	cmake --build $(BUILD)/libwebp
+	cmake --install $(BUILD)/libwebp
+	touch $@
+
 $(STAMPS)/sqlite.stamp: | $(STAMPS) $(PREFIX)/lib $(PREFIX)/include check-ndk
 	rm -rf $(BUILD)/sqlite $(BUILD)/sqlite-amalgamation-$(SQLITE_VERSION)
 	curl -fL --retry 3 -o $(BUILD)/sqlite-amalgamation-$(SQLITE_VERSION).zip https://www.sqlite.org/2024/sqlite-amalgamation-$(SQLITE_VERSION).zip
@@ -178,7 +193,7 @@ $(STAMPS)/libs.stamp: $(STAMPS)/native.stamp | $(JNILIBS)
 	cp $(SYSROOT)/usr/lib/aarch64-linux-android/libc++_shared.so $(JNILIBS)/
 	cp $(PREFIX)/lib/libcurl.so $(PREFIX)/lib/libarchive.so $(PREFIX)/lib/libzstd.so \
 		$(PREFIX)/lib/libmbedtls.so $(PREFIX)/lib/libmbedx509.so $(PREFIX)/lib/libmbedcrypto.so \
-		$(PREFIX)/lib/libz.so $(JNILIBS)/
+		$(PREFIX)/lib/libwebp.so $(PREFIX)/lib/libz.so $(JNILIBS)/
 	touch $@
 
 java: $(STAMPS)/java.stamp

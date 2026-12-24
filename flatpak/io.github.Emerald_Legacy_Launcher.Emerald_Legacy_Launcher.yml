@@ -46,6 +46,22 @@ modules:
         url: https://github.com/zeux/pugixml.git
         tag: v1.15
         commit: ee86beb30e4973f5feffe3ce63bfa4fbadf72f38
+  - name: libwebp
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DWEBP_BUILD_ANIM_UTILS=OFF
+      - -DWEBP_BUILD_CWEBP=OFF
+      - -DWEBP_BUILD_DWEBP=OFF
+      - -DWEBP_BUILD_GIF2WEBP=OFF
+      - -DWEBP_BUILD_IMG2WEBP=OFF
+      - -DWEBP_BUILD_VWEBP=OFF
+      - -DWEBP_BUILD_WEBPINFO=OFF
+      - -DWEBP_BUILD_WEBPMUX=OFF
+      - -DWEBP_BUILD_EXTRAS=OFF
+    sources:
+      - type: archive
+        url: https://github.com/webmproject/libwebp/archive/refs/tags/v1.5.0.tar.gz
+        sha256: 668c9aba45565e24c27e17f7aaf7060a399f7f31dba6c97a044e1feacb930f37
   - name: emerald-legacy-launcher
     buildsystem: cmake-ninja
     config-opts:

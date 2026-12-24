@@ -303,6 +303,74 @@
       color: #ffffff;
       text-shadow: #3f3f3f 1px 1px;
     }
+    .ws-md { width: 840px; }
+    .ws-md-h1 {
+      width: 840px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-h2 {
+      width: 840px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #f0f0f0;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-h3 {
+      width: 840px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #e6e6e6;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-p {
+      width: 840px;
+      font-size: 14px;
+      color: #dddddd;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-bold { font-weight: bold; color: #ffffff; }
+    .ws-md-li {
+      width: 840px;
+      font-size: 14px;
+      color: #dddddd;
+      padding-left: 10px;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-quote {
+      width: 840px;
+      font-size: 14px;
+      color: #bbbbbb;
+      padding-left: 12px;
+      border-width: 1px;
+      border-color: #555555;
+      text-shadow: #3f3f3f 1px 1px;
+    }
+    .ws-md-code {
+      width: 840px;
+      font-size: 13px;
+      color: #aaddaa;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .ws-md-hr { width: 840px; height: 1px; background: #555555; }
+    .ws-md-gap { width: 840px; height: 6px; }
+    .ws-md-img { width: 840px; height: 180px; }
+    .ws-md-link-btn {
+      width: 840px;
+      background: transparent;
+      border-width: 0px;
+      padding: 0px;
+      align: start;
+    }
+    .ws-md-link {
+      width: 840px;
+      font-size: 14px;
+      color: #7ab7ff;
+      text-shadow: #3f3f3f 1px 1px;
+    }
     .ws-modal-meta-grid { width: 100%; gap: 32px; }
     .ws-modal-meta-col { flex: 1; gap: 6px; }
     .ws-modal-meta-head {
@@ -634,22 +702,22 @@
         <column if="{{hasError}}" class="ws-empty">
           <label class="ws-error-label" text="{{error}}" />
         </column>
+        <row if="{{showSearch}}" class="ws-toolbar">
+          <textinput
+                          id="workshop-search"
+                          class="ws-filter"
+                          value="{{search}}"
+                          onsubmit="workshop.search"
+                          label="{{searchLabel}}"
+                      />
+          <button if="{{hasSearch}}" class="ws-clear" onclick="workshop.search.clear">
+            <label text="X" />
+          </button>
+        </row>
         <column if="{{showSearchTabPrompt}}" class="ws-empty">
           <label class="ws-empty-label" text="{{t:workshop.startTypingToSearch}}" />
         </column>
-        <column if="{{showContent}}" width="100%" height="528px" gap="6px">
-          <row if="{{showSearch}}" class="ws-toolbar">
-            <textinput
-                            id="workshop-search"
-                            class="ws-filter"
-                            value="{{search}}"
-                            onsubmit="workshop.search"
-                            label="{{searchLabel}}"
-                        />
-            <button if="{{hasSearch}}" class="ws-clear" onclick="workshop.search.clear">
-              <label text="X" />
-            </button>
-          </row>
+        <column if="{{showContent}}" width="100%" height="520px" gap="6px">
           <row if="{{showServerCategories}}" class="ws-cat-bar">
             <button foreach="{{serverCategories}}" as="cat" class="ws-cat {{cat.cls}}" onclick="{{cat.action}}">
               <label class="ws-cat-text" text="{{cat.label}}" />
@@ -816,7 +884,15 @@
                 <label if="{{modal.desc}}" class="ws-modal-desc" text="{{modal.desc}}" />
                 <column if="{{modal.hasExtended}}" class="ws-modal-extended">
                   <label class="ws-modal-extended-head" text="{{modal.detailsLabel}}" />
-                  <label class="ws-modal-extended-text" text="{{modal.extended}}" />
+                  <column foreach="{{modal.blocks}}" as="block" gap="4">
+                    <label if="{{block.isText}}" class="{{block.cls}}" text="{{block.text}}" />
+                    <column if="{{block.isHr}}" class="ws-md-hr" />
+                    <column if="{{block.isGap}}" class="ws-md-gap" />
+                    <image if="{{block.isImg}}" class="ws-md-img" src="{{block.url}}" fit="contain" />
+                    <button if="{{block.isLink}}" class="ws-md-link-btn" onclick="{{block.action}}">
+                      <label class="ws-md-link" text="{{block.text}}" />
+                    </button>
+                  </column>
                 </column>
                 <column class="ws-divider-soft" />
                 <row class="ws-modal-meta-grid">

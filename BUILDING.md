@@ -5,6 +5,7 @@
 - CMake 3.24+
 - libcurl
 - libarchive
+- libwebp
 - SQLite3 (only on GNU/Linux and macOS)
 - GNU Make (only for Flatpak)
 - LevelDB (only on Windows) <!--neo: TODO: implement leveldb -->

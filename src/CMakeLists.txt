@@ -117,6 +117,8 @@ target_link_libraries(emerald_core
         PkgConfig::EMERALD_ARCHIVE
         ZLIB::ZLIB
         je2be
+        emerald_stb
+        emerald_webp
 )
 if(WIN32)
     target_link_libraries(emerald_core PUBLIC ws2_32)
@@ -167,6 +169,7 @@ target_link_libraries(emerald_audio
 
 emerald_apply_warnings(emerald_audio)
 set(EMERALD_UI_SOURCES #neo: yes im listing them manually. i need a specific order. you cannot convince me to use glob.
+    Ui/Markdown.cpp
     Ui/EditionResolver.cpp
     Ui/AppViews.cpp
     Ui/Views/HomeView.cpp

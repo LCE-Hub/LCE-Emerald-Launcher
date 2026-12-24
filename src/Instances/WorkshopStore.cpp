@@ -4,7 +4,15 @@
 #include "Core/Log.hpp"
 #include "Core/Paths.hpp"
 #include <algorithm>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <utility>
+#include <webp/decode.h>
+#define STB_IMAGE_WRITE_STATIC
+#define STBIW_NO_STDIO
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include <stb_image_write.h>
 namespace emerald::instances {
 namespace {
 constexpr const char *kRegistryUrl =
@@ -56,49 +64,129 @@ std::string extension_of(const std::string &path) {
   return extension;
 }
 
-std::string base64_encode(const std::string &bytes) {
-  static constexpr char alphabet[] =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  std::string out;
-  out.reserve(((bytes.size() + 2) / 3) * 4);
-  std::size_t i = 0;
-  while (i + 3 <= bytes.size()) {
-    const unsigned value =
-        (static_cast<unsigned char>(bytes[i]) << 16) |
-        (static_cast<unsigned char>(bytes[i + 1]) << 8) |
-        static_cast<unsigned char>(bytes[i + 2]);
-    out.push_back(alphabet[(value >> 18) & 63U]);
-    out.push_back(alphabet[(value >> 12) & 63U]);
-    out.push_back(alphabet[(value >> 6) & 63U]);
-    out.push_back(alphabet[value & 63U]);
-    i += 3;
+std::string url_encode(const std::string &value) {
+  static constexpr char hex[] = "0123456789ABCDEF";
+  std::string encoded;
+  encoded.reserve(value.size());
+  for (const unsigned char character : value) {
+    const bool safe =
+        (character >= 'a' && character <= 'z') ||
+        (character >= 'A' && character <= 'Z') ||
+        (character >= '0' && character <= '9') || character == '-' ||
+        character == '_' || character == '.' || character == '~' ||
+        character == '/' || character == ':' || character == '?' ||
+        character == '=' || character == '&' || character == '#' ||
+        character == '%' || character == '+' || character == ',' ||
+        character == ';' || character == '@' || character == '!' ||
+        character == '$' || character == '\'' || character == '(' ||
+        character == ')';
+    if (safe) {
+      encoded.push_back(static_cast<char>(character));
+    } else {
+      encoded.push_back('%');
+      encoded.push_back(hex[character >> 4]);
+      encoded.push_back(hex[character & 0x0FU]);
+    }
   }
-  if (i < bytes.size()) {
-    const unsigned value = static_cast<unsigned char>(bytes[i])
-                           << 16 |
-                           (i + 1 < bytes.size()
-                                ? static_cast<unsigned char>(bytes[i + 1]) << 8
-                                : 0U);
-    out.push_back(alphabet[(value >> 18) & 63U]);
-    out.push_back(alphabet[(value >> 12) & 63U]);
-    out.push_back(i + 1 < bytes.size() ? alphabet[(value >> 6) & 63U] : '=');
-    out.push_back('=');
-  }
-  return out;
+  return encoded;
 }
 
-std::string thumbnail_mime(const std::string &source) {
-  const std::string extension = extension_of(source);
-  if (extension == ".jpg" || extension == ".jpeg") {
-    return "image/jpeg";
+bool is_webp_image(const std::string &bytes) {
+  return bytes.size() >= 12 && bytes.compare(0, 4, "RIFF") == 0 &&
+         bytes.compare(8, 4, "WEBP") == 0;
+}
+
+bool is_supported_image(const std::string &bytes) {
+  if (bytes.size() >= 8 && bytes.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0) {
+    return true;
   }
-  if (extension == ".gif") {
-    return "image/gif";
+  if (bytes.size() >= 3 && bytes[0] == '\xff' && bytes[1] == '\xd8' &&
+      bytes[2] == '\xff') {
+    return true;
   }
-  if (extension == ".webp") {
-    return "image/webp";
+  if (bytes.size() >= 6 &&
+      (bytes.compare(0, 6, "GIF87a") == 0 ||
+       bytes.compare(0, 6, "GIF89a") == 0)) {
+    return true;
   }
-  return "image/png";
+  return is_webp_image(bytes);
+}
+
+std::string thumbnail_extension(const std::string &bytes,
+                                const std::string &source) {
+  if (bytes.size() >= 8 && bytes.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0) {
+    return ".png";
+  }
+  if (bytes.size() >= 3 && bytes[0] == '\xff' && bytes[1] == '\xd8' &&
+      bytes[2] == '\xff') {
+    return ".jpg";
+  }
+  if (bytes.size() >= 6 &&
+      (bytes.compare(0, 6, "GIF87a") == 0 ||
+       bytes.compare(0, 6, "GIF89a") == 0)) {
+    return ".gif";
+  }
+  if (is_webp_image(bytes)) {
+    return ".webp";
+  }
+  return extension_of(source);
+}
+
+std::string convert_webp_to_png(const std::string &bytes) {
+  int width = 0;
+  int height = 0;
+  unsigned char *rgba =
+      WebPDecodeRGBA(reinterpret_cast<const uint8_t *>(bytes.data()),
+                     bytes.size(), &width, &height);
+  if (rgba == nullptr) {
+    return std::string();
+  }
+  int png_size = 0;
+  unsigned char *png =
+      stbi_write_png_to_mem(rgba, width * 4, width, height, 4, &png_size);
+  WebPFree(rgba);
+  if (png == nullptr) {
+    return std::string();
+  }
+  std::string result(reinterpret_cast<const char *>(png),
+                     static_cast<std::size_t>(png_size));
+  STBIW_FREE(png);
+  return result;
+}
+
+std::string fetch_image(net::HttpClient &client, const std::string &source,
+                        const std::string &name) {
+  const net::HttpResponse response = client.get(source, false);
+  if (response.status != 200 || response.body.empty() ||
+      response.body.size() > 16U * 1024U * 1024U ||
+      !is_supported_image(response.body)) {
+    return std::string();
+  }
+  const bool is_webp = is_webp_image(response.body);
+  const std::string image_bytes =
+      is_webp ? convert_webp_to_png(response.body) : response.body;
+  if (image_bytes.empty()) {
+    return std::string();
+  }
+  const std::filesystem::path thumbs_dir =
+      core::app_data_dir() / "workshop_thumbs";
+  if (!core::ensure_directory(thumbs_dir)) {
+    return std::string();
+  }
+  const std::string extension =
+      is_webp ? ".png" : thumbnail_extension(response.body, source);
+  const std::filesystem::path destination = thumbs_dir / (name + extension);
+  std::ofstream output(destination, std::ios::binary | std::ios::trunc);
+  if (!output) {
+    return std::string();
+  }
+  output.write(image_bytes.data(),
+               static_cast<std::streamsize>(image_bytes.size()));
+  output.close();
+  if (!output) {
+    return std::string();
+  }
+  return destination.string();
 }
 
 std::string fetch_thumbnail(net::HttpClient &client,
@@ -107,17 +195,57 @@ std::string fetch_thumbnail(net::HttpClient &client,
   if (package.thumbnail.empty()) {
     return std::string();
   }
-  const std::string source = package.thumbnail.rfind("http", 0) == 0
-                                 ? package.thumbnail
-                                 : base + "/" + package.id + "/" +
-                                       package.thumbnail;
-  const net::HttpResponse response = client.get(source, false);
-  if (response.status != 200 || response.body.empty() ||
-      response.body.size() > 2U * 1024U * 1024U) {
-    return std::string();
+  const std::string source = url_encode(
+      package.thumbnail.rfind("http", 0) == 0
+          ? package.thumbnail
+          : base + "/" + package.id + "/" + package.thumbnail);
+  const std::string prefix = base == kVersionsBase ? "ver_"
+                             : base.empty()        ? "srv_"
+                                                   : "pkg_";
+  return fetch_image(client, source, prefix + sanitize_token(package.id));
+}
+
+void resolve_markdown_images(net::HttpClient &client,
+                             const std::string &package_id,
+                             std::string &description) {
+  std::size_t cursor = 0;
+  int count = 0;
+  while (count < 6) {
+    const std::size_t bang = description.find("![", cursor);
+    if (bang == std::string::npos) {
+      break;
+    }
+    const std::size_t close = description.find(']', bang + 2);
+    if (close == std::string::npos || close + 1 >= description.size() ||
+        description[close + 1] != '(') {
+      cursor = bang + 2;
+      continue;
+    }
+    const std::size_t end = description.find(')', close + 2);
+    if (end == std::string::npos) {
+      break;
+    }
+    std::string raw_url = description.substr(close + 2, end - close - 2);
+    const std::size_t space = raw_url.find_first_of(" \t");
+    if (space != std::string::npos) {
+      raw_url = raw_url.substr(0, space);
+    }
+    if (raw_url.rfind("https://", 0) == 0 ||
+        raw_url.rfind("http://", 0) == 0) {
+      const std::string name = "md_" + sanitize_token(package_id) + "_" +
+                               std::to_string(count);
+      const std::string local = fetch_image(client, url_encode(raw_url), name);
+      if (!local.empty()) {
+        description.replace(close + 2, end - close - 2, local);
+        cursor = close + 2 + local.size();
+      } else {
+        cursor = end + 1;
+      }
+      ++count;
+    } else {
+      cursor = end + 1;
+    }
   }
-  return "data:" + thumbnail_mime(source) + ";base64," +
-         base64_encode(response.body);
 }
 
 WorkshopPackage parse_package(const Json &item) {
@@ -458,12 +586,13 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
     ++catalog_revision_;
   }
 
-  const auto sync_thumbnail = [&](std::vector<WorkshopPackage> &stored_list,
-                                  const WorkshopPackage &package) {
+  const auto sync_package = [&](std::vector<WorkshopPackage> &stored_list,
+                                const WorkshopPackage &package) {
     std::lock_guard<std::mutex> lock(mutex_);
     for (WorkshopPackage &stored : stored_list) {
       if (stored.id == package.id) {
         stored.thumbnail_data = package.thumbnail_data;
+        stored.extended_description = package.extended_description;
         break;
       }
     }
@@ -477,7 +606,8 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
     }
     WorkshopPackage loaded = package;
     loaded.thumbnail_data = fetch_thumbnail(client, loaded, kRawBase);
-    sync_thumbnail(catalog_.packages, loaded);
+    resolve_markdown_images(client, loaded.id, loaded.extended_description);
+    sync_package(catalog_.packages, loaded);
   }
   for (const WorkshopPackage &package : local.versions) {
     if (stopping_) {
@@ -485,7 +615,8 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
     }
     WorkshopPackage loaded = package;
     loaded.thumbnail_data = fetch_thumbnail(client, loaded, kVersionsBase);
-    sync_thumbnail(catalog_.versions, loaded);
+    resolve_markdown_images(client, loaded.id, loaded.extended_description);
+    sync_package(catalog_.versions, loaded);
   }
   for (const WorkshopPackage &package : local.servers) {
     if (stopping_) {
@@ -493,7 +624,7 @@ void WorkshopStore::run_catalog(config::AppConfig config) {
     }
     WorkshopPackage loaded = package;
     loaded.thumbnail_data = fetch_thumbnail(client, loaded, std::string());
-    sync_thumbnail(catalog_.servers, loaded);
+    sync_package(catalog_.servers, loaded);
   }
 }
 
