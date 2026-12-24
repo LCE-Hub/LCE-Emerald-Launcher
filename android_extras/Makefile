@@ -193,7 +193,7 @@ $(STAMPS)/libs.stamp: $(STAMPS)/native.stamp | $(JNILIBS)
 	cp $(SYSROOT)/usr/lib/aarch64-linux-android/libc++_shared.so $(JNILIBS)/
 	cp $(PREFIX)/lib/libcurl.so $(PREFIX)/lib/libarchive.so $(PREFIX)/lib/libzstd.so \
 		$(PREFIX)/lib/libmbedtls.so $(PREFIX)/lib/libmbedx509.so $(PREFIX)/lib/libmbedcrypto.so \
-		$(PREFIX)/lib/libwebp.so $(PREFIX)/lib/libz.so $(JNILIBS)/
+		$(PREFIX)/lib/libwebp.so $(PREFIX)/lib/libsharpyuv.so $(PREFIX)/lib/libz.so $(JNILIBS)/
 	touch $@
 
 java: $(STAMPS)/java.stamp
