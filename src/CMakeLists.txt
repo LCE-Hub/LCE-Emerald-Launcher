@@ -222,6 +222,9 @@ set(EMERALD_APP_SOURCES
     EDB/EdbServer.cpp
     EDB/Commands.cpp
 )
+if(WIN32)
+    list(APPEND EMERALD_APP_SOURCES "${CMAKE_SOURCE_DIR}/resources/appicon.rc")
+endif()
 if(EMERALD_ANDROID)
     add_library(emerald SHARED ${EMERALD_APP_SOURCES})
     set_target_properties(emerald PROPERTIES

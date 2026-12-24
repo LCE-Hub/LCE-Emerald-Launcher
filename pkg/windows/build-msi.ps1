@@ -1,6 +1,6 @@
 param(
   [string]$Version = '',
-  [string]$Product = 'Emerald Legacy Launcher',
+  [string]$Product = 'LCE Emerald Launcher',
   [string]$Manufacturer = 'LCE-Hub',
   [string]$Homepage = 'https://github.com/LCE-Hub/LCE-Emerald-Launcher',
   [string]$BundleId = 'com.emerald.legacy',

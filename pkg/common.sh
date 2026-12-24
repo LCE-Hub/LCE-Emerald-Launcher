@@ -1,6 +1,6 @@
 #!/bin/sh
 EMERALD_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-PRODUCT_NAME=${PRODUCT_NAME:-Emerald Legacy Launcher}
+PRODUCT_NAME=${PRODUCT_NAME:-LCE Emerald Launcher}
 PKG_NAME=${PKG_NAME:-emerald-legacy-launcher}
 BIN_NAME=${BIN_NAME:-emerald-legacy-launcher}
 DESKTOP_ID=${DESKTOP_ID:-emerald-legacy-launcher}
