@@ -54,7 +54,6 @@ const std::vector<SavedCape> &default_capes() {
       {"ipod", "iPod Classic 7th Gen 160GB", "/Capes/ipod.png"},
       {"360", "Minecraft: Xbox 360 Edition Cape", "/Capes/360_Cape.png"},
       {"ruby", "Ruby", "/Capes/RubyCape.png"},
-      {"ntce", "NTCE Cape", "/Capes/NTCECAPE.png"},
       {"vice", "Vice Cape", "/Capes/ViceCape.png"},
   };
   return capes;
