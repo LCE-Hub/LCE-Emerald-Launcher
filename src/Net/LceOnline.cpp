@@ -596,9 +596,9 @@ void LceOnlineService::accept_invite(const std::string &from,
                         url_encode(from),
                     "");
     const std::string body = require_ok(response.status, response.body);
-    const Json data = parse_body(body);
-    if (!data.is_string()) {
-      throw std::string("Failed to accept invite");
+    const Json data = parse_json(body);
+    if (!response.status != 200) {
+        throw error_from(response.status, data.error);
     }
     AcceptedInvite accepted;
     accepted.invite_id = invite_id;
@@ -623,9 +623,10 @@ void LceOnlineService::decline_invite(const std::string &from) {
                     std::string(kSocialBaseUrl) + "/declineinvite?from=" +
                         url_encode(from),
                     "");
-    if (response.status >= 400 &&
-        response.body != "Successfully Declined Invite") {
-      throw error_from(response.status, response.body);
+    const std::string body = require_ok(response.status, response.body);
+    const Json data = parse_json(body);
+    if (!response.status != 200) {
+        throw error_from(response.status, data.error);
     }
     core::info("lceonline: declined invite from " + from);
     refresh_now();

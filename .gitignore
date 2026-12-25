@@ -5,7 +5,7 @@
 compile_commands.json
 .cache/
 /old
-.vscode*
+.vs*
 .idea*
 *.suo
 *.ntvs*
