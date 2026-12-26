@@ -596,7 +596,7 @@ void LceOnlineService::accept_invite(const std::string &from,
                         url_encode(from),
                     "");
     const std::string body = require_ok(response.status, response.body);
-    const Json data = parse_json(body);
+    const Json data = parse_body(body);
     if (!response.status != 200) {
         throw error_from(response.status, data.error);
     }
@@ -624,7 +624,7 @@ void LceOnlineService::decline_invite(const std::string &from) {
                         url_encode(from),
                     "");
     const std::string body = require_ok(response.status, response.body);
-    const Json data = parse_json(body);
+    const Json data = parse_body(body);
     if (!response.status != 200) {
         throw error_from(response.status, data.error);
     }
