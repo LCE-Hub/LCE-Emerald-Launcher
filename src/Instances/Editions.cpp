@@ -3,12 +3,6 @@ namespace emerald::instances {
 namespace {
 const std::vector<Edition> &build_base_editions() {
   static const std::vector<Edition> editions{
-      {"legacy_evolved", "neoLegacy",
-       "Backporting newer title updates and Minigames back to LCE",
-       "https://git.neolegacy.dev/neoStudiosLCE/neoLegacy/releases/download/"
-       "latest/neoLegacyWindows64.zip",
-       "/images/minecraft_title_neoLegacy.png", "/images/neoLegacy.png",
-       "legacy_evolved", "", true, false, false, false, false, false},
       {"cafeberry", "Cafeberry",
        "Project aiming to faithfully backport TUs, add cross-play and more!",
        "https://gitea.str1k3r.xyz/cafeberry/cafeberry/releases/download/latest/"
@@ -38,6 +32,11 @@ const std::vector<Edition> &build_base_editions() {
        "https://kowhaifan.net/revelations.zip",//neo: original link is "https://git.revela.dev/itsRevela/LCE-Revelations/releases/download/Nightly/LCE-Revelations-Client-Win64.zip", but SOMEONE WHOSE NAME STARTS WITH THE LETTER REVELA KEEPS FORGETTING TO FIX THEIR SERVER
        "/images/minecraft_title_revelations.png", "/images/revelations.png",
        "vanilla_tu19", "", false, true, false, false, false, false},
+      {"legacy_evolved", "neoLegacy",
+       "[DISCONTINUED] Backporting newer title updates and Minigames back to LCE",
+       "emerald://PLEASE_IM_TIRED_OF_ALL_THIS",
+       "/images/minecraft_title_neoLegacy.png", "/images/neoLegacy.png",
+       "legacy_evolved", "", true, false, false, true, false, false},
       {"360revived", "360 Revived", "[DISCONTINUED!] PC port of Xbox 360 Edition TU19",
        "emerald://PLEASE_IM_TIRED_OF_ALL_THIS",
        "/images/minecraft_title_360revived.png", "/images/360_revived.png",
