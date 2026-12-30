@@ -29,7 +29,7 @@ const std::vector<Edition> &build_base_editions() {
        "moonedition", "", false, true, false, false, false, false},
       {"revelations", "Legacy Revelations",
        "QoL, performance, hardcore mode, & security features for LCE.",
-       "https://kowhaifan.net/revelations.zip",//neo: original link is "https://git.revela.dev/itsRevela/LCE-Revelations/releases/download/Nightly/LCE-Revelations-Client-Win64.zip", but SOMEONE WHOSE NAME STARTS WITH THE LETTER REVELA KEEPS FORGETTING TO FIX THEIR SERVER
+       "https://gitea.str1k3r.xyz/Minecraft/Revelations/releases/download/Nightly/LCEWindows64.zip",
        "/images/minecraft_title_revelations.png", "/images/revelations.png",
        "vanilla_tu19", "", false, true, false, false, false, false},
       {"legacy_evolved", "neoLegacy",
